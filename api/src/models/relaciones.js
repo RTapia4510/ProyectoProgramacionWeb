@@ -1,7 +1,18 @@
-import Usuario from './Usuario.js';
-import Admin from './Admin.js';
-import Estudiante from './Estudiante.js';
-import Asesor from './Asesor.js';
+import Usuario from './usuario.js';
+import Admin from './admin.js';
+import Estudiante from './estudiante.js';
+import Asesor from './asesor.js';
+import Trabajo from './trabajo.model.js';
+import TrabajoIntegrante from './trabajoIntegrante.model.js';
+import Solicitud from './solicitud.model.js';
+import Entregable from './entregable.model.js';
+import Avance from './avance.model.js';
+import Comentario from './comentario.model.js';
+import Sustentacion from './sustentacion.model.js';
+import SustentacionJurado from './sustentacionJurado.model.js';
+import Invitacion from './invitacion.model.js';
+import Borrador from './borrador.model.js';
+import RecuperacionClave from './recuperacionClave.model.js';
 
 // Relación Usuario - Admin
 Usuario.hasOne(Admin, {
@@ -42,4 +53,35 @@ Asesor.belongsTo(Usuario, {
   as: 'usuario'
 });
 
-export {Usuario, Admin, Estudiante, Asesor}
+// Trabajo - Usuario
+Trabajo.belongsToMany(Usuario, { through: TrabajoIntegrante, as: 'integrantes', foreignKey: 'trabajoId', otherKey: 'usuarioId' });
+Usuario.belongsToMany(Trabajo, { through: TrabajoIntegrante, as: 'trabajos', foreignKey: 'usuarioId', otherKey: 'trabajoId' });
+Trabajo.belongsTo(Usuario, { as: 'responsable', foreignKey: { name: 'responsableId', allowNull: false } });
+Trabajo.belongsTo(Usuario, { as: 'asesor', foreignKey: { name: 'asesorId', allowNull: true }, onDelete: 'SET NULL' });
+Usuario.hasMany(Trabajo, { as: 'trabajosAsesorados', foreignKey: 'asesorId' });
+
+// Solicitudes de asesoría
+Solicitud.belongsTo(Trabajo, { as: 'trabajo', foreignKey: { name: 'trabajoId', allowNull: false }, onDelete: 'CASCADE' });
+Solicitud.belongsTo(Usuario, { as: 'asesor', foreignKey: { name: 'asesorId', allowNull: false } });
+Trabajo.hasMany(Solicitud, { as: 'solicitudes', foreignKey: 'trabajoId' });
+
+// Plan de entregables, avances y comentarios
+Entregable.belongsTo(Trabajo, { as: 'trabajo', foreignKey: { name: 'trabajoId', allowNull: false }, onDelete: 'CASCADE' });
+Trabajo.hasMany(Entregable, { as: 'entregables', foreignKey: 'trabajoId' });
+Avance.belongsTo(Entregable, { as: 'entregable', foreignKey: { name: 'entregableId', allowNull: false }, onDelete: 'CASCADE' });
+Entregable.hasMany(Avance, { as: 'avances', foreignKey: 'entregableId' });
+Comentario.belongsTo(Avance, { as: 'avance', foreignKey: { name: 'avanceId', allowNull: false }, onDelete: 'CASCADE' });
+Avance.hasMany(Comentario, { as: 'comentarios', foreignKey: 'avanceId' });
+Comentario.belongsTo(Usuario, { as: 'autor', foreignKey: { name: 'autorId', allowNull: false } });
+
+// Sustentaciones y jurado
+Sustentacion.belongsTo(Trabajo, { as: 'trabajo', foreignKey: { name: 'trabajoId', allowNull: false, unique: true }, onDelete: 'CASCADE' });
+Trabajo.hasOne(Sustentacion, { as: 'sustentacion', foreignKey: 'trabajoId' });
+Sustentacion.belongsToMany(Usuario, { through: SustentacionJurado, as: 'jurado', foreignKey: 'sustentacionId', otherKey: 'usuarioId' });
+Usuario.belongsToMany(Sustentacion, { through: SustentacionJurado, as: 'sustentacionesComoJurado', foreignKey: 'usuarioId', otherKey: 'sustentacionId' });
+Sustentacion.belongsTo(Usuario, { as: 'presidente', foreignKey: { name: 'presidenteId', allowNull: true } });
+
+// Otros
+RecuperacionClave.belongsTo(Usuario, { as: 'usuario', foreignKey: { name: 'usuarioId', allowNull: false }, onDelete: 'CASCADE' });
+
+export { Usuario, Trabajo, TrabajoIntegrante, Solicitud, Entregable, Avance, Comentario, Sustentacion, SustentacionJurado, Invitacion, Borrador, RecuperacionClave }

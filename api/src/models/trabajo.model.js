@@ -1,6 +1,5 @@
 import { DataTypes } from 'sequelize';
 import sequelize from '../config/database.js';
-import { idColumna, opcionesTabla } from './columnas.js';
 
 const Trabajo = sequelize.define('Trabajo', {
   id: {
@@ -17,16 +16,55 @@ const Trabajo = sequelize.define('Trabajo', {
     type: DataTypes.STRING,
      allowNull: false 
   },
-  linea: { type: DataTypes.STRING(80), allowNull: false },
-  carrera: { type: DataTypes.STRING(80), allowNull: false },
-  estado: { type: DataTypes.STRING(14), allowNull: false, defaultValue: 'propuesta', validate: { isIn: [['propuesta', 'en_desarrollo', 'concluido', 'desistido']] } },
-  resumen: { type: DataTypes.TEXT, allowNull: false },
-  objetivos: { type: DataTypes.TEXT, allowNull: false, defaultValue: '' },
-  palabras: { type: DataTypes.ARRAY(DataTypes.STRING(60)), allowNull: false, defaultValue: [] },
-  registrado: { type: DataTypes.DATEONLY, allowNull: false },
-  motivoEstado: { type: DataTypes.TEXT, defaultValue: '' },
-  cerradoEn: { type: DataTypes.DATEONLY },
-  historialAsesoria: { type: DataTypes.JSONB, allowNull: false, defaultValue: [] },
-}, opcionesTabla('trabajos', { indexes: [{ fields: ['estado'] }] }));
+  linea: { 
+    type: DataTypes.STRING, 
+    allowNull: false 
+  },
+  carrera: { 
+    type: DataTypes.STRING, 
+    allowNull: false 
+  },
+  estado: { 
+    type: DataTypes.STRING(14), 
+    allowNull: false, defaultValue: 'propuesta', 
+    validate: { isIn: [['propuesta', 'en_desarrollo', 'concluido', 'desistido']] } 
+  },
+  resumen: { 
+    type: DataTypes.TEXT, 
+    allowNull: false 
+  },
+  objetivos: { 
+    type: DataTypes.TEXT, 
+    allowNull: false, 
+    defaultValue: '' 
+  },
+  palabras: { 
+    type: DataTypes.ARRAY(DataTypes.STRING), 
+    allowNull: false, 
+    defaultValue: [] 
+  },
+  registrado: { 
+    type: DataTypes.DATEONLY, 
+    allowNull: false 
+  },
+  motivoEstado: { 
+    type: DataTypes.TEXT, 
+    defaultValue: '' 
+  },
+  cerradoEn: { 
+    type: DataTypes.DATEONLY 
+  },
+  historialAsesoria: { 
+    type: DataTypes.JSONB, 
+    allowNull: false, 
+    defaultValue: [] 
+  },
+}, {
+  tableName: 'trabajos',
+  timestamps: true,
+  indexes: [
+    { fields: ['estado'] }
+  ]
+})
 
 export default Trabajo;

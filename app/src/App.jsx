@@ -10,9 +10,11 @@ import Login from './pages/public/Login.jsx';
 import RegisterStudent from './pages/public/RegisterStudent.jsx';
 import RegisterAdvisor from './pages/public/RegisterAdvisor.jsx';
 import Recover from './pages/public/Recover.jsx';
+import RegisterCoordinator from './pages/public/RegisterCoordinator.jsx';
 
 import Account from './pages/shared/Account.jsx';
 import Directory from './pages/shared/Directory.jsx';
+import AdvisorDetail from './pages/shared/AdvisorDetail.jsx';
 import Consolidated from './pages/shared/Consolidated.jsx';
 import NotFound from './pages/shared/NotFound.jsx';
 
@@ -53,9 +55,11 @@ export default function App() {
           <Route path="/cronograma" element={<Info tipo="cronograma" />} />
           <Route path="/faq" element={<Info tipo="faq" />} />
           <Route path="/asesores" element={<Directory />} />
+          <Route path="/asesores/:id" element={<AdvisorDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registro/estudiante" element={<RegisterStudent />} />
           <Route path="/registro/asesor" element={<RegisterAdvisor />} />
+          <Route path="/registro/coordinador/:token" element={<RegisterCoordinator />} />
           <Route path="/recuperar" element={<Recover />} />
 
           {/* Cualquier rol con sesión */}
@@ -93,6 +97,7 @@ export default function App() {
           <Route element={<RequireRole roles={['admin']} />}>
             <Route path="/admin/tablero" element={<Dashboard />} />
             <Route path="/admin/trabajos" element={<Works />} />
+            <Route path="/admin/trabajos/:id" element={<Consolidated />} />
             <Route path="/admin/carga" element={<Load />} />
             <Route path="/admin/sustentaciones" element={<Sustentaciones />} />
             <Route path="/admin/sustentaciones/nueva" element={<Program />} />

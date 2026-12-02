@@ -1,8 +1,8 @@
 // HU-4 · Alertas de vencimiento: vencidos sin presentar y próximos a vencer (14 días).
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { REQ_ADMIN } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { REQ_ADMIN } from '../../data/catalogos.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, Modal, PageHeader } from '../../components/ui.jsx';

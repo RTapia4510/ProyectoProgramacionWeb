@@ -1,14 +1,14 @@
 // HU-5 · Revisión de un avance: aprobar (suma puntos) u observar (comentario obligatorio).
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, Field, PageHeader, Progress, Tag, inv } from '../../components/ui.jsx';
 import { Comentario } from '../../components/WorkViews.jsx';
 
 export default function Review() {
-  const { db, user, reviewAvance, notify } = useApp();
+  const { db, user, reviewAvance, addComment, notify } = useApp();
   const { avanceId } = useParams();
   const nav = useNavigate();
   const [txt, setTxt] = useState('');
@@ -29,10 +29,10 @@ export default function Review() {
   const pendiente = a.estado === 'entregado';
   const pct = D.avanceTrabajo(db, t.id);
 
-  const decidir = (decision) => {
+  const decidir = async (decision) => {
     if (decision === 'observado' && txt.trim().length < 30) return setErr(`Para observar un avance debes indicar qué corregir. Mínimo 30 caracteres · ${txt.trim().length} / 800`);
     const antes = pct;
-    const r = reviewAvance(a.id, decision, txt, user.id);
+    const r = await reviewAvance(a.id, decision, txt, user.id);
     if (!r.ok) return setErr(r.error);
     setRes({ decision, antes });
     notify('success', decision === 'aprobado' ? 'Avance aprobado' : 'Avance observado', 'Se notificó al equipo.');
@@ -79,6 +79,7 @@ export default function Review() {
               <>
                 <Field label="Qué debe corregirse" error={err} hint={`Obligatorio si observas el avance. Sé específico: capítulo, página y qué falta. · ${txt.trim().length} / 800`} className="mt-4 mb-3"><textarea className={`form-control${inv(err)}`} rows={5} maxLength={800} value={txt} onChange={(x) => { setTxt(x.target.value); setErr(''); }} placeholder="Escribe tu retroalimentación…" /></Field>
                 <div className="row g-2"><div className="col"><button className="btn btn-primary w-100 py-2" onClick={() => decidir('aprobado')}>Aprobar avance</button></div><div className="col"><button className="btn btn-outline-accent w-100 py-2" onClick={() => decidir('observado')}>Observar avance</button></div></div>
+                <button className="btn btn-link btn-sm px-0 mt-2" onClick={async () => { if (txt.trim().length < 5) return setErr('Escribe un comentario para enviarlo.'); const rc = await addComment(a.id, txt, user); if (!rc.ok) return setErr(rc.error); setTxt(''); notify('success', 'Comentario enviado', 'El estudiante lo verá en su historial. El avance sigue pendiente de decisión.'); }}>Enviar solo un comentario (sin decidir todavía)</button>
                 <div className="aux mt-2">Aprobar suma {e.peso} puntos al avance del trabajo ({pct}% → {Math.min(100, pct + Math.round((e.peso * 100) / D.entregablesDe(db, t.id).reduce((s, x) => s + x.peso, 0)))}%). Observar exige comentario y habilita una nueva versión al estudiante.</div>
               </>
             ) : <div className="card-tfc flat p-2 small mt-3 text-muted2">Este avance ya fue revisado el {fmt(a.fechaRevision)}.</div>}

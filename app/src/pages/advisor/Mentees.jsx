@@ -1,14 +1,15 @@
 // HU-3 · Mis asesorados: trabajos a cargo, estado de revisión y próximos vencimientos.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
-import { ConfirmModal, EmptyState, PageHeader, Progress, Tag } from '../../components/ui.jsx';
+import { ConfirmModal, EmptyState, Modal, PageHeader, Progress, Tag } from '../../components/ui.jsx';
 
 export default function Mentees() {
   const { db, user, endAdvisory, notify } = useApp();
   const [fin, setFin] = useState(null);
+  const [susModal, setSusModal] = useState(null);
   const mios = db.trabajos.filter((t) => t.asesorId === user.id && t.estado !== 'desistido');
   const pend = D.pendientesRevision(db, user.id);
   const cupo = D.cupoAsesor(db, user);
@@ -39,6 +40,7 @@ export default function Mentees() {
                   <Link to={`/asesor/asesorados/${t.id}`} className="btn btn-primary btn-sm">Ver trabajo</Link>
                   <Link to={`/asesor/asesorados/${t.id}/plan`} className="btn btn-outline-primary btn-sm">Plan</Link>
                   {D.esVigente(t) && <button className="btn btn-outline-danger btn-sm" onClick={() => setFin(t)}>Terminar asesoría</button>}
+                  {t.estado === 'concluido' && sust && <button className="btn btn-outline-primary btn-sm" onClick={() => setSusModal(sust)}>Ver sustentación</button>}
                 </div>
               </div></div>);
           })}
@@ -54,10 +56,18 @@ export default function Mentees() {
       <div className="aux mt-3">Cupo: {cupo.disponible} de {cupo.max} disponibles.</div>
       {fin && (
         <ConfirmModal title="Terminar la asesoría" danger confirmLabel="Terminar asesoría" motivo minMotivo={20} onClose={() => setFin(null)}
-          onConfirm={(m) => { endAdvisory(fin.id, m); setFin(null); notify('success', 'Asesoría terminada', 'Se notificó al equipo y a la coordinación. Tu cupo se actualizó.'); }}>
+          onConfirm={async (m) => { const r = await endAdvisory(fin.id, m); if (!r.ok) return notify('danger', 'No se pudo completar la acción', r.error); setFin(null); notify('success', 'Asesoría terminada', 'Se notificó al equipo y a la coordinación. Tu cupo se actualizó.'); }}>
           El trabajo «{fin.titulo}» quedará sin asesor y su plan de entregables se detendrá hasta que otro asesor acepte. Se notificará al equipo y a la coordinación. Tu cupo pasará de {cupo.disponible} a {cupo.disponible + 1} disponibles.
         </ConfirmModal>
       )}
+      {susModal && (() => { const tt = D.byId(db.trabajos, susModal.trabajoId); return (
+        <Modal title="Sustentación" onClose={() => setSusModal(null)} footer={<button className="btn btn-primary" onClick={() => setSusModal(null)}>Cerrar</button>}>
+          <div className="serif mb-2">{tt.titulo}</div>
+          <div className="d-flex gap-2 mb-3"><Tag k={susModal.estado} /><span className="small">{fmt(susModal.fecha)} · {susModal.hora} · Sala {susModal.sala} · {susModal.modalidad.toLowerCase()}</span></div>
+          <div className="eyebrow mb-1">Jurado</div>
+          {susModal.jurado.length ? susModal.jurado.map((j) => <div className="small" key={j}>{D.nombreAsesor(D.byId(db.usuarios, j))}{susModal.presidenteId === j ? ' · presidente' : ''}</div>) : <div className="small text-muted2">Aún sin jurado conformado.</div>}
+          {susModal.acta && <div className="card-tfc soft p-2 mt-3 small">Resultado: <b>{susModal.acta.resultado}</b> · nota final <b>{susModal.acta.final}</b></div>}
+        </Modal>); })()}
     </>
   );
 }

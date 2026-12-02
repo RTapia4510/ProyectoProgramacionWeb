@@ -1,8 +1,8 @@
 // HU-6 · Mi sustentación: programada, realizada con resultado, o sin programar.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { CRITERIOS, REQ_ADMIN } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { CRITERIOS, REQ_ADMIN } from '../../data/catalogos.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, Modal, PageHeader, Tag } from '../../components/ui.jsx';

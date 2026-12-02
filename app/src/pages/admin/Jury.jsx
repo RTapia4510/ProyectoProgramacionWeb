@@ -1,7 +1,7 @@
 // HU-6 · Conformación del jurado: 3 miembros, 1 presidente, ≥1 doctor y ≥1 del departamento; advierte conflictos.
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, PageHeader } from '../../components/ui.jsx';
@@ -23,8 +23,8 @@ export default function Jury() {
   const conflictivos = docentes.filter((d) => d.conflictos[t.id] && d.id !== t.asesorId);
   const agregar = (d) => { if (sel.length >= 3) return notify('warning', 'Jurado completo', 'Quita un miembro antes de agregar otro.'); setSel([...sel, d.id]); if (!pres) setPres(d.id); };
   const quitar = (x) => { setSel(sel.filter((i) => i !== x)); if (pres === x) setPres(null); };
-  const confirmar = () => {
-    const r = setJury(s.id, sel, pres);
+  const confirmar = async () => {
+    const r = await setJury(s.id, sel, pres);
     if (!r.ok) return notify('danger', 'No se pudo confirmar el jurado', r.error);
     notify('success', 'Jurado confirmado', 'Se notificó a los tres miembros, al equipo y al asesor.');
     nav('/admin/sustentaciones');

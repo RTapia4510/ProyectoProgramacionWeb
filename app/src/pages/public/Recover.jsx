@@ -1,14 +1,16 @@
 // HU-1 · Recuperación de contraseña en 3 pasos (correo → envío del enlace → nueva contraseña).
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useApp } from '../../context/AppProviders.jsx';
 import { pwdChecks } from '../../services/domain.jsx';
 import { Field, PwdChecks, inv } from '../../components/ui.jsx';
 
 export default function Recover() {
-  const { resetPassword, notify } = useApp();
+  const { requestPasswordReset, resetPassword, notify } = useApp();
   const nav = useNavigate();
-  const [paso, setPaso] = useState(1);
+  const [params] = useSearchParams();
+  const [tokenRec, setTokenRec] = useState(params.get('token') || ''); // llega en el enlace del correo (en desarrollo, la API lo devuelve)
+  const [paso, setPaso] = useState(params.get('token') ? 3 : 1);
   const [email, setEmail] = useState('');
   const [err, setErr] = useState('');
   const [seg, setSeg] = useState(120);
@@ -21,21 +23,27 @@ export default function Recover() {
     return () => clearTimeout(t);
   }, [paso, seg]);
 
-  const enviar = (ev) => {
+  const enviar = async (ev) => {
     ev.preventDefault();
     if (!/^[^\s@]+@(aloe\.)?ulima\.edu\.pe$/i.test(email.trim())) return setErr('Ingresa tu correo institucional (@aloe.ulima.edu.pe o @ulima.edu.pe)');
+    const r = await requestPasswordReset(email.trim());
+    if (!r.ok) return setErr(r.error);
+    setTokenRec(r.tokenDemo || '');
     setErr(''); setSeg(120); setPaso(2);
+    return undefined;
   };
-  const guardar = (ev) => {
+  const guardar = async (ev) => {
     ev.preventDefault();
     const e = {};
     if (pwdChecks(pw.n).some((c) => !c.ok)) e.n = 'La contraseña no cumple los requisitos';
     if (pw.c !== pw.n) e.c = 'Las contraseñas no coinciden';
     setE3(e);
     if (Object.keys(e).length) return;
-    resetPassword(email, pw.n);
+    const r = await resetPassword(tokenRec, pw.n);
+    if (!r.ok) return setE3({ n: r.error });
     notify('success', 'Contraseña actualizada', 'Ya puedes iniciar sesión con tu nueva contraseña.');
     nav('/login');
+    return undefined;
   };
   const mm = `${String(Math.floor(seg / 60)).padStart(2, '0')}:${String(seg % 60).padStart(2, '0')}`;
 
@@ -67,8 +75,8 @@ export default function Recover() {
               <div className="card-tfc soft p-2 small mb-3">✔ Enlace enviado a {email.trim()}</div>
               <h2 className="mb-2">Revisa tu correo</h2>
               <p className="text-muted2 small">El enlace vence en 60 minutos. Si no lo encuentras, revisa la carpeta de no deseados.</p>
-              <button className="btn btn-outline-primary w-100 mb-2" disabled={seg > 0} onClick={() => { setSeg(120); notify('info', 'Enlace reenviado', email.trim()); }}>{seg > 0 ? `Reenviar en ${mm}` : 'Reenviar enlace'}</button>
-              <button className="btn btn-link w-100" onClick={() => setPaso(3)}>Abrir el enlace del correo (demostración)</button>
+              <button className="btn btn-outline-primary w-100 mb-2" disabled={seg > 0} onClick={async () => { const r = await requestPasswordReset(email.trim()); if (r.tokenDemo) setTokenRec(r.tokenDemo); setSeg(120); notify('info', 'Enlace reenviado', email.trim()); }}>{seg > 0 ? `Reenviar en ${mm}` : 'Reenviar enlace'}</button>
+              {tokenRec && <button className="btn btn-link w-100" onClick={() => setPaso(3)}>Abrir el enlace del correo (solo desarrollo)</button>}
             </div>
           )}
           {paso === 3 && (

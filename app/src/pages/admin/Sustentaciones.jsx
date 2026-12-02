@@ -1,8 +1,8 @@
 // HU-6 · Sustentaciones del periodo: listado, reprogramación y acceso a jurado y acta.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { HORAS, SALAS, SALA_LABEL, VENTANA_SUST } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { HORAS, SALAS, SALA_LABEL, VENTANA_SUST } from '../../data/catalogos.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, Field, Modal, PageHeader, Tag } from '../../components/ui.jsx';
@@ -15,8 +15,8 @@ export default function Sustentaciones() {
   const lista = [...db.sustentaciones].sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
   const porProgramar = db.trabajos.filter((t) => t.estado === 'concluido' && !D.sustDe(db, t.id));
   const abrir = (s) => { setRep(s); setF({ fecha: s.fecha, hora: s.hora, sala: s.sala, modalidad: s.modalidad }); setErr(null); };
-  const guardar = () => {
-    const r = rescheduleSust(rep.id, f);
+  const guardar = async () => {
+    const r = await rescheduleSust(rep.id, f);
     if (r.ok) { setRep(null); return notify('success', 'Sustentación reprogramada', 'Se notificó al equipo, al asesor y al jurado.'); }
     setErr(r.error === 'ocupada' ? `La sala ${f.sala} está ocupada el ${fmt(f.fecha)} a las ${f.hora}. Alternativas: ${r.alternativas.map((x) => `${x.sala} · ${x.hora}`).join(' · ')}` : r.error);
   };

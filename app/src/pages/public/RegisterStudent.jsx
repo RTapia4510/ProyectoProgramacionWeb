@@ -1,8 +1,8 @@
 // HU-1 · Registro de estudiante con validación en línea.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { CARRERAS, CICLOS } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { CARRERAS, CICLOS } from '../../data/catalogos.jsx';
 import { pwdChecks } from '../../services/domain.jsx';
 import { Field, Modal, PageHeader, inv } from '../../components/ui.jsx';
 
@@ -28,12 +28,12 @@ export default function RegisterStudent() {
     if (!f.acepta) e.acepta = 'Debes aceptar el reglamento';
     return e;
   };
-  const enviar = (ev) => {
+  const enviar = async (ev) => {
     ev.preventDefault();
     const e = validar();
     if (!Object.keys(e).length) {
       const { conf, acepta, password, ...rest } = f;
-      const r = registerStudent({ ...rest, email: f.email.trim().toLowerCase(), nombres: f.nombres.trim(), apellidos: f.apellidos.trim(), password });
+      const r = await registerStudent({ ...rest, email: f.email.trim().toLowerCase(), nombres: f.nombres.trim(), apellidos: f.apellidos.trim(), password });
       if (r.ok) return setCreada(true);
       Object.assign(e, r.errors);
     }

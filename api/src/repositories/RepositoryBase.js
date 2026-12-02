@@ -1,3 +1,5 @@
+// Repositorio base: CRUD genérico sobre un modelo de Sequelize.
+// Ante un error registra el detalle en consola y devuelve null (los servicios deciden cómo responder).
 class RepositoryBase {
   constructor(model) {
     this.model = model;

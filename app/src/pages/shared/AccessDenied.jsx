@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
 import { homeDe, ROL_CORTO } from '../../services/domain.jsx';
 
 const SECCIONES = {

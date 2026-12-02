@@ -1,7 +1,7 @@
 // HU-1 · Inicio de sesión con redirección por rol y manejo de intentos fallidos.
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
 import { homeDe } from '../../services/domain.jsx';
 import { Field, inv } from '../../components/ui.jsx';
 
@@ -22,7 +22,7 @@ export default function Login() {
   const [intentos, setIntentos] = useState(5);
   const [aviso, setAviso] = useState('');
 
-  const enviar = (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
     const er = {};
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) er.email = 'Ingresa un correo institucional válido';
@@ -30,14 +30,14 @@ export default function Login() {
     setErr(er);
     if (Object.keys(er).length) return;
     if (intentos <= 0) return setAviso('Cuenta bloqueada temporalmente por 15 minutos. Intenta más tarde.');
-    const r = login(email, pw);
+    const r = await login(email, pw);
     if (r.ok) { notify('success', 'Bienvenido', `Sesión iniciada como ${r.user.nombres}.`); nav(loc.state?.from || homeDe(r.user.rol), { replace: true }); return; }
     if (r.error === 'credenciales') {
-      const left = intentos - 1;
+      const left = typeof r.intentosRestantes === 'number' ? r.intentosRestantes : intentos - 1;
       setIntentos(left);
       setErr({ pw: 'Contraseña incorrecta' });
       setAviso(left > 0 ? `El correo o la contraseña no coinciden. Te quedan ${left} intentos antes del bloqueo temporal de 15 minutos.` : 'Cuenta bloqueada temporalmente por 15 minutos.');
-    } else setAviso(r.error);
+    } else { if (r.bloqueada) setIntentos(0); setAviso(r.error); }
   };
 
   return (
@@ -52,7 +52,7 @@ export default function Login() {
         <div className="card-tfc flat p-3 mt-3 small">
           <div className="eyebrow mb-2">Cuentas de demostración · contraseña Demo1234</div>
           <div className="d-flex flex-wrap gap-2">{DEMO.map(([l, m]) => <button key={m} type="button" className="btn btn-sm btn-outline-primary" onClick={() => { setEmail(m); setPw('Demo1234'); setErr({}); setAviso(''); }}>{l}</button>)}</div>
-          <button type="button" className="btn btn-link btn-sm px-0 mt-2" onClick={() => { resetDemo(); notify('info', 'Datos restablecidos', 'Se cargaron de nuevo los datos semilla.'); }}>Restablecer datos de demostración</button>
+          <button type="button" className="btn btn-link btn-sm px-0 mt-2" onClick={async () => { const r = await resetDemo(); notify(r.ok ? 'info' : 'danger', r.ok ? 'Datos restablecidos' : 'No se pudo restablecer', r.ok ? 'Se cargaron de nuevo los datos de ejemplo.' : r.error); }}>Restablecer datos de demostración</button>
         </div>
       </div>
       <div className="col-lg-5 col-xl-4">

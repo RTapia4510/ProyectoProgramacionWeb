@@ -1,7 +1,7 @@
 // HU-3 · Solicitudes recibidas: aceptar (valida cupo) o rechazar (motivo obligatorio).
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { ConfirmModal, EmptyState, PageHeader, Tag } from '../../components/ui.jsx';
@@ -17,8 +17,8 @@ export default function Requests() {
   const res = mias.filter((s) => s.estado !== 'pendiente').sort((a, b) => (b.fechaResolucion || '').localeCompare(a.fechaResolucion || ''));
   const lista = tab === 'pendientes' ? pend : res;
 
-  const aceptar = (s) => {
-    const r = resolveRequest(s.id, true);
+  const aceptar = async (s) => {
+    const r = await resolveRequest(s.id, true);
     if (!r.ok) return notify('danger', 'No se pudo aceptar', r.error);
     notify('success', 'Asesoría aceptada', 'Define ahora el plan de entregables del trabajo.');
     nav(`/asesor/asesorados/${r.trabajoId}/plan`);
@@ -51,7 +51,7 @@ export default function Requests() {
         })}
       </div>
       <div className="card-tfc flat p-3 mt-3 small text-muted2">Rechazar una solicitud exige un motivo que el estudiante verá en su bandeja. Las solicitudes sin responder en 7 días se marcan como demoradas en el tablero de la coordinación.</div>
-      {rech && <ConfirmModal title="Rechazar solicitud" danger confirmLabel="Rechazar" motivo minMotivo={20} onClose={() => setRech(null)} onConfirm={(m) => { resolveRequest(rech.id, false, m); setRech(null); notify('success', 'Solicitud rechazada', 'El estudiante verá el motivo en su bandeja.'); }}>El estudiante podrá solicitar a otro asesor. Explica brevemente por qué rechazas «{D.byId(db.trabajos, rech.trabajoId).titulo}».</ConfirmModal>}
+      {rech && <ConfirmModal title="Rechazar solicitud" danger confirmLabel="Rechazar" motivo minMotivo={20} onClose={() => setRech(null)} onConfirm={async (m) => { const r = await resolveRequest(rech.id, false, m); if (!r.ok) return notify('danger', 'No se pudo completar la acción', r.error); setRech(null); notify('success', 'Solicitud rechazada', 'El estudiante verá el motivo en su bandeja.'); }}>El estudiante podrá solicitar a otro asesor. Explica brevemente por qué rechazas «{D.byId(db.trabajos, rech.trabajoId).titulo}».</ConfirmModal>}
     </>
   );
 }

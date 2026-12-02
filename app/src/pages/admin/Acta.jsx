@@ -1,8 +1,8 @@
 // HU-6 · Acta de sustentación: notas por criterio, nota final ponderada, resultado y vista de impresión.
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { CRITERIOS } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { CRITERIOS } from '../../data/catalogos.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { ConfirmModal, EmptyState, Modal, PageHeader } from '../../components/ui.jsx';
@@ -31,10 +31,10 @@ export default function Acta() {
   const datos = { notas, resultado, observaciones: obs };
   const tempSust = { ...s, acta: { ...datos, final, fecha: D.HOY } };
 
-  const guardarBorrador = () => { registerActa(s.id, datos, true); notify('info', 'Borrador guardado', 'Podrás retomar el acta más tarde.'); };
+  const guardarBorrador = async () => { const r = await registerActa(s.id, datos, true); if (!r.ok) return notify('danger', 'No se pudo guardar el borrador', r.error); return notify('info', 'Borrador guardado', 'Podrás retomar el acta más tarde.'); };
   const pedir = () => { if (!validas) return setErr('Ingresa una nota de 0 a 20 en cada criterio.'); setErr(''); setConf(true); };
-  const registrar = () => {
-    const r = registerActa(s.id, datos, false);
+  const registrar = async () => {
+    const r = await registerActa(s.id, datos, false);
     setConf(false);
     if (!r.ok) return notify('danger', 'No se pudo registrar el acta', r.error);
     notify('success', 'Acta registrada', 'Se notificó al equipo, al asesor y a la Secretaría Académica.');

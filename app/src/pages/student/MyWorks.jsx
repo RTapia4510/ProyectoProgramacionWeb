@@ -1,7 +1,7 @@
 // HU-2 · Listado de los trabajos del estudiante, con filtro por estado.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, PageHeader, Progress, Tag } from '../../components/ui.jsx';

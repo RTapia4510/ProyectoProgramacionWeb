@@ -1,6 +1,6 @@
 // Reglas de negocio y cálculos derivados (sin acceso a React ni a almacenamiento).
 import { HOY, diffDays, addDays } from './dates.jsx';
-import { ETAPAS, PLANTILLA } from '../data/seed.jsx';
+import { ETAPAS, PLANTILLA } from '../data/catalogos.jsx';
 
 export const TAGS = {
   propuesta: ['Propuesta', 'st-propuesta'], en_desarrollo: ['En desarrollo', 'st-info'], concluido: ['Concluido', 'st-ok'], desistido: ['Desistido', 'st-danger'],
@@ -77,12 +77,13 @@ export function ultimaRetro(db, tid) {
   return out.sort((x, y) => y.c.fecha.localeCompare(x.c.fecha) || y.a.version - x.a.version)[0] || null;
 }
 export const cupoAsesor = (db, a) => {
+  if (a.cupo) return a.cupo; // la API entrega el cupo ya calculado
   const cargo = db.trabajos.filter((t) => t.asesorId === a.id && t.estado !== 'desistido').length;
   const ocupados = (a.ocupadosBase || 0) + cargo;
   return { max: a.cupoMax, cargo, ocupados, disponible: Math.max(0, a.cupoMax - ocupados) };
 };
 export const pendientesRevision = (db, asesorId) => {
-  const mis = db.trabajos.filter((t) => t.asesorId === asesorId && esVigente(t)).map((t) => t.id);
+  const mis = db.trabajos.filter((t) => t.asesorId === asesorId).map((t) => t.id);
   return db.avances
     .filter((a) => a.estado === 'entregado')
     .map((a) => ({ a, e: byId(db.entregables, a.entregableId) }))
@@ -90,7 +91,7 @@ export const pendientesRevision = (db, asesorId) => {
     .sort((x, y) => x.a.fechaEntrega.localeCompare(y.a.fechaEntrega));
 };
 export const solicitudActiva = (db, tid) => db.solicitudes.find((s) => s.trabajoId === tid && s.estado === 'pendiente');
-export const juradosCiclo = (db, a) => (a.juradosBase || 0) + db.sustentaciones.filter((s) => s.jurado.includes(a.id)).length;
+export const juradosCiclo = (db, a) => (a.juradosCiclo !== undefined ? a.juradosCiclo : (a.juradosBase || 0) + db.sustentaciones.filter((s) => s.jurado.includes(a.id)).length);
 export const sustDe = (db, tid) => db.sustentaciones.find((s) => s.trabajoId === tid);
 export function slotOcupado(db, fecha, hora, sala, excluirId) {
   return db.sustentaciones.find((s) => s.id !== excluirId && s.fecha === fecha && s.hora === hora && s.sala === sala);

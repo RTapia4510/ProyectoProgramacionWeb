@@ -1,8 +1,8 @@
 // HU-7 · Tablero de métricas del periodo (por estado, avance, vencidos, líneas, carreras, alertas).
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { CARRERAS, LINEAS } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { CARRERAS, LINEAS } from '../../data/catalogos.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, Field, PageHeader, Progress } from '../../components/ui.jsx';

@@ -1,7 +1,7 @@
 // HU-5 · Bandeja de revisión: avances pendientes ordenados por antigüedad y revisados.
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, PageHeader, Pager, Tag } from '../../components/ui.jsx';

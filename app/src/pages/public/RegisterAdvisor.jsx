@@ -1,8 +1,8 @@
 // HU-1 · Registro de asesor (queda pendiente de validación por la coordinación).
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { DEPARTAMENTOS, GRADOS } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { DEPARTAMENTOS, GRADOS } from '../../data/catalogos.jsx';
 import { pwdChecks } from '../../services/domain.jsx';
 import { Field, PageHeader, inv } from '../../components/ui.jsx';
 
@@ -13,7 +13,7 @@ export default function RegisterAdvisor() {
   const [err, setErr] = useState({});
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
-  const enviar = (ev) => {
+  const enviar = async (ev) => {
     ev.preventDefault();
     const e = {};
     if (!f.nombres.trim()) e.nombres = 'Campo obligatorio';
@@ -25,7 +25,7 @@ export default function RegisterAdvisor() {
     if (!f.departamento) e.departamento = 'Selecciona el departamento';
     if (!Object.keys(e).length) {
       const { conf, ...rest } = f;
-      const r = registerAdvisor({ ...rest, email: f.email.trim().toLowerCase(), nombres: f.nombres.trim(), apellidos: f.apellidos.trim() });
+      const r = await registerAdvisor({ ...rest, email: f.email.trim().toLowerCase(), nombres: f.nombres.trim(), apellidos: f.apellidos.trim() });
       if (r.ok) { notify('success', 'Solicitud enviada', 'Tu cuenta queda «Pendiente de validación». La coordinación te notificará por correo.'); return nav('/login'); }
       Object.assign(e, r.errors);
     }

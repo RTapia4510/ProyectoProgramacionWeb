@@ -1,8 +1,8 @@
 // HU-4 · Definir el plan de entregables con control de pesos (deben sumar exactamente 100).
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { SEMESTRE } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { SEMESTRE } from '../../data/catalogos.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { ConfirmModal, EmptyState, Field, PageHeader, Tag, inv } from '../../components/ui.jsx';
@@ -28,7 +28,7 @@ export default function PlanEditor() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const reset = () => { setF(VACIO); setEditId(null); setErr({}); };
 
-  const guardar = () => {
+  const guardar = async () => {
     const e = {};
     if (f.nombre.trim().length < 3) e.nombre = 'Escribe el nombre del entregable';
     if (f.descripcion.trim().length < 10) e.descripcion = 'Describe el entregable (mínimo 10 caracteres)';
@@ -39,7 +39,7 @@ export default function PlanEditor() {
     setErr(e);
     if (Object.keys(e).length) return;
     const datos = { nombre: f.nombre.trim(), descripcion: f.descripcion.trim(), fechaLimite: f.fechaLimite, peso, obligatorio: f.obligatorio };
-    const r = editId ? updateEntregable(editId, datos) : addEntregable(t.id, datos);
+    const r = await (editId ? updateEntregable(editId, datos) : addEntregable(t.id, datos));
     if (!r.ok) return notify('danger', 'No se puede guardar el entregable', r.error);
     notify('success', editId ? 'Entregable actualizado' : 'Entregable agregado', editId ? 'Si cambió la fecha límite, se notificó al equipo.' : `La suma de pesos del plan es ${total}.`);
     reset();
@@ -72,7 +72,7 @@ export default function PlanEditor() {
         <div className="col-lg-7">
           <div className="card-tfc">
             <div className="card-head"><h2 className="mb-0">Entregables del plan</h2><span className={`tag ${es.reduce((s, e) => s + e.peso, 0) === 100 ? 'st-ok' : 'st-warn'}`}>Suma {es.reduce((s, e) => s + e.peso, 0)} / 100</span></div>
-            {es.length === 0 ? <EmptyState icon="⋮" title="El plan está vacío" text="Agrega los entregables uno por uno o carga la plantilla del ciclo." action={<button className="btn btn-outline-primary" onClick={() => { const r = applyTemplate(t.id); notify(r.ok ? 'success' : 'danger', r.ok ? 'Plantilla cargada' : 'No se pudo cargar', r.ok ? 'Se agregaron los 5 entregables del ciclo.' : r.error); }}>Usar plantilla del ciclo</button>} /> : (
+            {es.length === 0 ? <EmptyState icon="⋮" title="El plan está vacío" text="Agrega los entregables uno por uno o carga la plantilla del ciclo." action={<button className="btn btn-outline-primary" onClick={async () => { const r = await applyTemplate(t.id); notify(r.ok ? 'success' : 'danger', r.ok ? 'Plantilla cargada' : 'No se pudo cargar', r.ok ? 'Se agregaron los 5 entregables del ciclo.' : r.error); }}>Usar plantilla del ciclo</button>} /> : (
               <div className="table-responsive"><table className="table table-tfc"><thead><tr><th>Entregable</th><th>Fecha límite</th><th>Peso</th><th className="text-end">Acción</th></tr></thead>
                 <tbody>{es.map((e) => { const i = D.infoEntregable(db, e, es); const bloq = i.estado === 'aprobado'; const tieneAv = i.versiones > 0; return (
                   <tr key={e.id} style={editId === e.id ? { background: 'var(--c-primary-soft)' } : null}>
@@ -84,7 +84,7 @@ export default function PlanEditor() {
           </div>
         </div>
       </div>
-      {del && <ConfirmModal title="Eliminar entregable" danger confirmLabel="Eliminar" onClose={() => setDel(null)} onConfirm={() => { const r = deleteEntregable(del.id); setDel(null); notify(r.ok ? 'success' : 'danger', r.ok ? 'Entregable eliminado' : 'No se pudo eliminar', r.ok ? '' : r.error); }}>¿Eliminar «{del.nombre}» del plan? Los pesos del plan se recalcularán.</ConfirmModal>}
+      {del && <ConfirmModal title="Eliminar entregable" danger confirmLabel="Eliminar" onClose={() => setDel(null)} onConfirm={async () => { const r = await deleteEntregable(del.id); setDel(null); notify(r.ok ? 'success' : 'danger', r.ok ? 'Entregable eliminado' : 'No se pudo eliminar', r.ok ? '' : r.error); }}>¿Eliminar «{del.nombre}» del plan? Los pesos del plan se recalcularán.</ConfirmModal>}
     </>
   );
 }

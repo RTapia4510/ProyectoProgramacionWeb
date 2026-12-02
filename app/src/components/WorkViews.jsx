@@ -7,9 +7,10 @@ import { Tag } from './ui.jsx';
 // Línea de tiempo. `acciones(e, info)` permite al rol inyectar botones por entregable.
 export function Timeline({ db, trabajo, acciones, historialTo }) {
   const es = D.entregablesDe(db, trabajo.id);
+  const porFecha = [...es].sort((a, b) => a.fechaLimite.localeCompare(b.fechaLimite) || a.orden - b.orden);
   return (
     <div className="timeline">
-      {es.map((e) => {
+      {porFecha.map((e) => {
         const i = D.infoEntregable(db, e, es);
         const u = i.ultimo;
         const detalle = i.bloqueado

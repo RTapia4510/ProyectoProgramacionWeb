@@ -1,8 +1,8 @@
 // HU-7 · Carga por asesor: cupo ocupado, avances por revisar, tiempo de revisión y redistribución.
 import { useState } from 'react';
-import { useApp } from '../../context/AppContext.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
 import * as D from '../../services/domain.jsx';
-import { ConfirmModal, Modal, PageHeader, Tag } from '../../components/ui.jsx';
+import { ConfirmModal, EmptyState, Modal, PageHeader, Tag } from '../../components/ui.jsx';
 
 export default function Load() {
   const { db, setCupoMax, notify } = useApp();
@@ -25,7 +25,7 @@ export default function Load() {
   return (
     <>
       <PageHeader crumbs={[['Inicio'], ['Carga por asesor']]} title="Carga por asesor" subtitle={`${filas.length} asesores con trabajos a cargo · ordenados por cupo ocupado`} actions={<button className="btn btn-outline-primary" onClick={exportar}>Exportar a Excel</button>} />
-      <div className="card-tfc mb-3"><div className="table-responsive"><table className="table table-tfc"><thead><tr><th>Asesor</th><th style={{ minWidth: 220 }}>Cupo ocupado</th><th>Disponible</th><th>Por revisar</th><th>Tiempo de revisión</th><th className="text-end">Acción</th></tr></thead>
+      <div className="card-tfc mb-3">{filas.length === 0 ? <EmptyState title="Ningún asesor tiene trabajos a cargo" text="Cuando se acepten solicitudes, la carga aparecerá aquí." /> : null}<div className="table-responsive" style={filas.length === 0 ? { display: 'none' } : null}><table className="table table-tfc"><thead><tr><th>Asesor</th><th style={{ minWidth: 220 }}>Cupo ocupado</th><th>Disponible</th><th>Por revisar</th><th>Tiempo de revisión</th><th className="text-end">Acción</th></tr></thead>
         <tbody>{filas.map(({ a, c, n }) => (
           <tr key={a.id}><td><div className="fw-semibold">{D.nombreAsesor(a)}</div><div className="aux">{a.departamento}</div></td>
             <td><div className="d-flex align-items-center gap-2"><div className="progress-tfc flex-grow-1"><span style={{ width: `${Math.min(100, (c.ocupados * 100) / (c.max || 1))}%`, background: tone(c) }} /></div><b className="small">{c.ocupados} / {c.max}</b></div></td>
@@ -48,7 +48,7 @@ export default function Load() {
           {db.trabajos.every((t) => t.asesorId !== det.id) && <div className="text-muted2 small">Sin trabajos asignados en esta muestra.</div>}
         </Modal>
       )}
-      {amp && <ConfirmModal title="Ampliar cupo máximo" confirmLabel="Ampliar en 1" onClose={() => setAmp(null)} onConfirm={() => { setCupoMax(amp.id, amp.cupoMax + 1); setAmp(null); notify('success', 'Cupo ampliado', `${D.nombreAsesor(amp)} ahora tiene un cupo máximo de ${amp.cupoMax + 1}.`); }}>El cupo máximo de <b>{D.nombreAsesor(amp)}</b> pasará de {amp.cupoMax} a {amp.cupoMax + 1}.</ConfirmModal>}
+      {amp && <ConfirmModal title="Ampliar cupo máximo" confirmLabel="Ampliar en 1" onClose={() => setAmp(null)} onConfirm={async () => { const r = await setCupoMax(amp.id, amp.cupoMax + 1); if (!r.ok) return notify('danger', 'No se pudo completar la acción', r.error); setAmp(null); notify('success', 'Cupo ampliado', `${D.nombreAsesor(amp)} ahora tiene un cupo máximo de ${amp.cupoMax + 1}.`); }}>El cupo máximo de <b>{D.nombreAsesor(amp)}</b> pasará de {amp.cupoMax} a {amp.cupoMax + 1}.</ConfirmModal>}
     </>
   );
 }

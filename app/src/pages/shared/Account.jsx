@@ -1,7 +1,7 @@
 // HU-1 · Mi cuenta: datos personales, académicos, cambio de contraseña y notificaciones.
 import { useState } from 'react';
-import { useApp } from '../../context/AppContext.jsx';
-import { CARRERAS, CICLOS, DEPARTAMENTOS, GRADOS, TITULOS } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { CARRERAS, CICLOS, DEPARTAMENTOS, GRADOS, TITULOS } from '../../data/catalogos.jsx';
 import { trabajoActivo, pwdChecks, ROLES } from '../../services/domain.jsx';
 import { Field, PageHeader, PwdChecks, inv } from '../../components/ui.jsx';
 
@@ -17,7 +17,7 @@ export default function Account() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const ir = (id) => { setSec(id); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
-  const guardar = () => {
+  const guardar = async () => {
     const e = {};
     if (!f.nombres.trim()) e.nombres = 'Campo obligatorio';
     if (!f.apellidos.trim()) e.apellidos = 'Campo obligatorio';
@@ -31,14 +31,15 @@ export default function Account() {
     setErr(e);
     if (Object.keys(e).length) return notify('danger', 'No se pudo guardar', `Revisa ${Object.keys(e).length} campo(s) marcado(s).`);
     if (usaPw) {
-      const r = changePassword(user.id, pw.actual, pw.nueva);
+      const r = await changePassword(user.id, pw.actual, pw.nueva);
       if (!r.ok) { setErr({ actual: r.error }); return notify('danger', 'No se pudo guardar', r.error); }
       setPw({ actual: '', nueva: '', conf: '' });
     }
     const p = { nombres: f.nombres.trim(), apellidos: f.apellidos.trim(), telefono: f.telefono, notif };
     if (user.rol === 'estudiante') Object.assign(p, { carrera: f.carrera, ciclo: f.ciclo });
     if (user.rol === 'asesor') Object.assign(p, { grado: f.grado, departamento: f.departamento, ...(f.grado !== user.grado ? { titulo: TITULOS[f.grado] } : {}) });
-    updateUser(user.id, p);
+    const ru = await updateUser(user.id, p);
+    if (!ru.ok) { setErr(ru.errors || {}); return notify('danger', 'No se pudo guardar', ru.error); }
     notify('success', 'Cambios guardados', usaPw ? 'Tus datos y tu contraseña se actualizaron.' : 'Tus datos se actualizaron.');
   };
   const sidebar = [['personales', 'Datos personales'], ...(user.rol !== 'admin' ? [['academicos', 'Datos académicos']] : []), ['password', 'Cambiar contraseña'], ['notif', 'Notificaciones']];

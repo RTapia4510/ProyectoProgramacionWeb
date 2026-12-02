@@ -4,8 +4,7 @@ import { Link } from 'react-router-dom';
 import { TAGS, ROLES } from '../services/domain.jsx';
 
 const palabras = (n = '') => n.split(' ').filter((w) => w && !w.endsWith('.'));
-// Inicial del primer nombre + inicial del primer apellido ("Rosa Elena Quispe Mendoza" → RQ).
-export const iniciales = (n) => { const p = palabras(n); return [p[0], p[p.length >= 4 ? 2 : 1]].filter(Boolean).map((w) => w[0]).join('').toUpperCase(); };
+export const iniciales = (n) => palabras(n).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 export const Avatar = ({ name, size = 36, dark }) => (
   <span className={`avatar${dark ? ' dark' : ''}`} style={{ width: size, height: size, fontSize: size * 0.36 }}>{iniciales(name)}</span>

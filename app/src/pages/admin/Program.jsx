@@ -1,8 +1,8 @@
 // HU-6 · Programar sustentación: valida ventana de fechas y que la sala no tenga dos sustentaciones a la misma hora.
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { HORAS, MODALIDADES, SALAS, SALA_LABEL, VENTANA_SUST } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { HORAS, MODALIDADES, SALAS, SALA_LABEL, VENTANA_SUST } from '../../data/catalogos.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, Field, Modal, PageHeader, inv } from '../../components/ui.jsx';
@@ -22,13 +22,13 @@ export default function Program() {
 
   if (disponibles.length === 0) return <div className="card-tfc"><EmptyState icon="▤" title="No hay trabajos concluidos por programar" text="Solo los trabajos en estado Concluido pueden programarse." action={<Link to="/admin/sustentaciones" className="btn btn-primary">Volver a sustentaciones</Link>} /></div>;
 
-  const guardar = () => {
+  const guardar = async () => {
     const e = {};
     if (!f.trabajoId) e.trabajoId = 'Selecciona un trabajo concluido';
     if (!enVentana) e.fecha = `Dentro de la ventana ${fmt(VENTANA_SUST.ini)} – ${fmt(VENTANA_SUST.fin)}`;
     setErr(e);
     if (Object.keys(e).length) return;
-    const r = programSust(f);
+    const r = await programSust(f);
     if (r.ok) { notify('success', 'Sustentación programada', 'Ahora conforma el jurado. Se notificó al equipo y al asesor.'); return nav(`/admin/sustentaciones/${r.sust.id}/jurado`); }
     if (r.error === 'ocupada') return setConf(r);
     notify('danger', 'No se pudo programar', r.error);

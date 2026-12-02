@@ -1,7 +1,8 @@
 // HU-7 · Listado de trabajos del periodo con filtros (estado, línea, asesor, carrera) y exportación.
 import { useState } from 'react';
-import { useApp } from '../../context/AppContext.jsx';
-import { CARRERAS, LINEAS } from '../../data/seed.jsx';
+import { Link } from 'react-router-dom';
+import { useApp } from '../../context/AppProviders.jsx';
+import { CARRERAS, LINEAS } from '../../data/catalogos.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, Field, Modal, PageHeader, Pager, Progress, Tag } from '../../components/ui.jsx';
@@ -54,7 +55,7 @@ export default function Works() {
         <div className="card-foot d-flex justify-content-between align-items-center"><span>Mostrando {lista.length ? (p - 1) * POR_PAG + 1 : 0}–{Math.min(p * POR_PAG, lista.length)} de {lista.length}</span><Pager page={p} pages={pages} onChange={setPage} /></div>
       </div>
       {ver && (
-        <Modal title={ver.titulo} size="lg" onClose={() => setVer(null)} footer={<button className="btn btn-primary" onClick={() => setVer(null)}>Cerrar</button>}>
+        <Modal title={ver.titulo} size="lg" onClose={() => setVer(null)} footer={<><button className="btn btn-link" onClick={() => setVer(null)}>Cerrar</button><Link to={`/admin/trabajos/${ver.id}`} className="btn btn-primary">Ver ficha completa</Link></>}>
           <div className="d-flex gap-2 align-items-center mb-2"><Tag k={ver.estado} /><span className="aux">{ver.codigo} · {ver.linea} · {ver.carrera} · registrado {fmt(ver.registrado)}</span></div>
           <p className="small">{ver.resumen}</p>
           <div className="small mb-3"><b>Equipo:</b> {ver.integrantes.map((i) => D.nombreCompleto(D.byId(db.usuarios, i))).join(', ')} · <b>Asesor:</b> {ver.asesorId ? D.nombreAsesor(D.byId(db.usuarios, ver.asesorId)) : 'sin asesor'}</div>

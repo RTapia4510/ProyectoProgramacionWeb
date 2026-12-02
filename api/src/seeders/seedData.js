@@ -1,40 +1,10 @@
-// Catálogos y datos semilla (contrato de datos: usuario, trabajo, solicitud, entregable, avance, sustentación).
-import { addDays, cap } from '../services/dates.jsx';
+// Datos de ejemplo del mockup (semestre 2026-2). Los usa la migración para poblar la base de datos.
+// Las fechas están calculadas respecto a 2026-09-06; para ver las alertas igual que en el mockup usar FECHA_SISTEMA=2026-09-06.
+import { PLANTILLA } from '../config/catalogos.js';
+import { sumarDias } from '../utils/fechas.js';
 
-export const LINEAS = ['Ciencia de datos aplicada', 'Gestión de operaciones', 'Automatización y control', 'Innovación educativa', 'Sostenibilidad urbana', 'Ingeniería de software'];
-export const DEPARTAMENTOS = ['Ingeniería de Sistemas', 'Ingeniería Industrial', 'Ingeniería Civil', 'Estudios Generales'];
-export const CARRERAS = ['Ingeniería de Sistemas', 'Ingeniería Industrial', 'Ingeniería Civil'];
-export const CICLOS = ['Séptimo', 'Octavo', 'Noveno', 'Décimo'];
-export const GRADOS = ['Ingeniero', 'Magíster', 'Doctor'];
-export const TITULOS = { Ingeniero: 'Ing.', 'Magíster': 'Mg.', Doctor: 'Dr.' };
-export const SALAS = ['A-402', 'A-403', 'B-201', 'B-205'];
-export const SALA_LABEL = { 'A-402': 'A-402 · pabellón A · 30 asientos', 'A-403': 'A-403 · pabellón A · 24 asientos', 'B-201': 'B-201 · pabellón B · 40 asientos', 'B-205': 'B-205 · pabellón B · 20 asientos' };
-export const HORAS = ['08:00', '09:00', '10:00', '11:00', '15:00', '16:00'];
-export const MODALIDADES = ['Presencial', 'Virtual', 'Híbrida'];
-export const SEMESTRE = { ini: '2026-08-10', fin: '2026-12-19' };
-export const VENTANA_SUST = { ini: '2026-12-07', fin: '2026-12-19' };
-export const ETAPAS = [
-  { n: 1, nombre: 'Registro de propuestas', ini: '2026-08-10', fin: '2026-08-28' },
-  { n: 2, nombre: 'Asignación de asesores', ini: '2026-08-31', fin: '2026-09-11' },
-  { n: 3, nombre: 'Desarrollo y entregables', ini: '2026-09-14', fin: '2026-11-20' },
-  { n: 4, nombre: 'Informe final', ini: '2026-11-23', fin: '2026-12-04' },
-  { n: 5, nombre: 'Sustentaciones', ini: '2026-12-07', fin: '2026-12-19' },
-];
-export const PLANTILLA = [
-  { nombre: 'Plan de investigación', peso: 15, descripcion: 'Alcance, justificación y cronograma del trabajo.' },
-  { nombre: 'Marco teórico', peso: 20, descripcion: 'Revisión de literatura y fundamentos conceptuales.' },
-  { nombre: 'Diseño metodológico', peso: 20, descripcion: 'Método, muestra, técnicas e instrumentos.' },
-  { nombre: 'Resultados preliminares', peso: 20, descripcion: 'Primeros resultados y análisis.' },
-  { nombre: 'Informe final', peso: 25, descripcion: 'Documento completo del trabajo de fin de carrera.' },
-];
-export const FECHAS_PLANTILLA = ['2026-09-18', '2026-10-02', '2026-10-23', '2026-11-13', '2026-11-27'];
-export const CRITERIOS = [
-  { id: 'rigor', nombre: 'Rigor metodológico', peso: 30 },
-  { id: 'resultados', nombre: 'Resultados y análisis', peso: 30 },
-  { id: 'informe', nombre: 'Calidad del informe', peso: 20 },
-  { id: 'exposicion', nombre: 'Exposición y defensa', peso: 20 },
-];
-export const REQ_ADMIN = { nombre: 'Entrega de informe impreso', fecha: '2026-09-18', descripcion: 'Requisito administrativo de la oficina TFC · no tiene peso' };
+const FECHA_SEMILLA = '2026-09-06';
+const cap = (s) => (s > FECHA_SEMILLA ? FECHA_SEMILLA : s);
 
 const base = { password: 'Demo1234', estado: 'activo' };
 const est = (id, nombres, apellidos, mail, codigo, carrera, ciclo = 'Décimo', extra = {}) => ({
@@ -45,7 +15,7 @@ const ase = (id, titulo, grado, nombres, apellidos, mail, depto, lineas, cupoMax
   lineas, cupoMax, ocupadosBase, tiempoRevision, asesorados, concluidos: Math.round(asesorados * 0.85), jurados: 6, juradosBase: 0, experiencia, conflictos: {}, ...extra,
 });
 
-export function createSeed() {
+export function crearDatosEjemplo() {
   const usuarios = [
     est('e1', 'Rosa Elena', 'Quispe Mendoza', 'rquispe', '20211357', 'Ingeniería de Sistemas'),
     est('e2', 'Diego Alonso', 'Ramírez Puente', 'dramirez', '20210984', 'Ingeniería de Sistemas'),
@@ -136,8 +106,8 @@ export function createSeed() {
       const id = `${tid}-e${i + 1}`;
       entregables.push({ id, trabajoId: tid, orden: i + 1, nombre: p.nombre, descripcion: p.descripcion, fechaLimite: fechas[i], peso: p.peso, obligatorio: true });
       if (i < aprobados) {
-        const ent = cap(addDays(fechas[i], -3));
-        const rev = cap(addDays(ent, 2));
+        const ent = cap(sumarDias(fechas[i], -3));
+        const rev = cap(sumarDias(ent, 2));
         mk(id, 1, 'Primera versión del entregable.', ent, 'aprobado', rev, [C(`${id}-c1`, aid, 'asesor', 'Aprobado. Cumple con lo solicitado.', rev)]);
       }
     });
@@ -186,5 +156,9 @@ export function createSeed() {
     { id: 'su1', trabajoId: 't012', fecha: '2026-12-11', hora: '10:00', sala: 'A-402', modalidad: 'Presencial', jurado: ['a8', 'a6', 'a7'], presidenteId: 'a8', estado: 'programada', programadaEl: '2026-09-05', acta: null },
   ];
 
-  return { usuarios, trabajos, solicitudes, entregables, avances, sustentaciones, borradores: {} };
+  const invitaciones = [
+    { id: 'inv1', token: 'demo-coord-2026', nombres: 'Luis', apellidos: 'Paredes Gil', email: 'lparedes@ulima.edu.pe', estado: 'pendiente', fecha: '2026-09-04' },
+  ];
+
+  return { usuarios, trabajos, solicitudes, entregables, avances, sustentaciones, invitaciones, borradores: {} };
 }

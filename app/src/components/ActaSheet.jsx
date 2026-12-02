@@ -1,5 +1,5 @@
 // Acta de sustentación en formato A4 para impresión.
-import { CRITERIOS } from '../data/seed.jsx';
+import { CRITERIOS } from '../data/catalogos.jsx';
 import { fmt } from '../services/dates.jsx';
 import * as D from '../services/domain.jsx';
 

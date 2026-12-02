@@ -1,8 +1,8 @@
 // HU-2 · Registro y edición del trabajo (título, línea, resumen, objetivos y palabras clave).
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { LINEAS } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { LINEAS } from '../../data/catalogos.jsx';
 import * as D from '../../services/domain.jsx';
 import { Field, PageHeader, Progress, Tag, TagsInput, inv } from '../../components/ui.jsx';
 
@@ -12,16 +12,8 @@ export default function WorkForm({ editar }) {
   const vigente = D.trabajosDe(db, user.id).find(D.esVigente);
   const base = editar && vigente ? vigente : db.borradores[user.id] || {};
   const [f, setF] = useState({ titulo: base.titulo || '', linea: base.linea || '', resumen: base.resumen || '', objetivos: base.objetivos || '', palabras: base.palabras || [] });
-  const [intentado, setIntentado] = useState(false); // tras el primer intento de envío, los errores se actualizan mientras se escribe
-  const [guardado, setGuardado] = useState(null);
+  const [err, setErr] = useState({});
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-
-  // Autoguardado del borrador (solo en el registro nuevo): se guarda 1 s después de dejar de escribir.
-  useEffect(() => {
-    if (editar || vigente || !(f.titulo || f.linea || f.resumen || f.objetivos || f.palabras.length)) return undefined;
-    const id = setTimeout(() => { saveDraft(user.id, f); setGuardado(new Date().toTimeString().slice(0, 5)); }, 1000);
-    return () => clearTimeout(id);
-  }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!editar && vigente) {
     return (
@@ -39,7 +31,7 @@ export default function WorkForm({ editar }) {
   const validar = () => {
     const e = {};
     const n = f.titulo.trim().length;
-    if (n < 20) e.titulo = 'El título debe tener al menos 20 caracteres';
+    if (n < 20) e.titulo = `El título debe tener al menos 20 caracteres (${n}/160)`;
     if (!f.linea) e.linea = 'Debes elegir una línea de investigación';
     const r = f.resumen.trim().length;
     if (r < 300) e.resumen = `Faltan ${300 - r} caracteres para el mínimo · ${r} / 1200`;
@@ -47,15 +39,19 @@ export default function WorkForm({ editar }) {
     if (f.palabras.length < 3) e.palabras = 'Agrega entre 3 y 6 palabras clave';
     return e;
   };
-  const err = intentado ? validar() : {};
-  const enviar = () => {
+  const enviar = async () => {
     const e = validar();
-    setIntentado(true);
+    setErr(e);
     if (Object.keys(e).length) return notify('danger', 'No pudimos registrar el trabajo', `Revisa ${Object.keys(e).length} campos antes de continuar.`);
     const datos = { titulo: f.titulo.trim(), linea: f.linea, resumen: f.resumen.trim(), objetivos: f.objetivos.trim(), palabras: f.palabras };
-    if (editar) { updateWork(vigente.id, datos); notify('success', 'Ficha actualizada', 'Los cambios se guardaron.'); return nav('/mi-trabajo'); }
-    const r = createWork(datos, user.id);
-    if (!r.ok) return notify('danger', 'No se pudo registrar', r.error);
+    if (editar) {
+      const ru = await updateWork(vigente.id, datos);
+      if (!ru.ok) { if (ru.errors) setErr(ru.errors); return notify('danger', 'No se pudo actualizar la ficha', ru.error); }
+      notify('success', 'Ficha actualizada', 'Los cambios se guardaron.');
+      return nav('/mi-trabajo');
+    }
+    const r = await createWork(datos);
+    if (!r.ok) { if (r.errors) setErr(r.errors); return notify('danger', 'No se pudo registrar', r.error); }
     notify('success', 'Trabajo registrado', `Código ${r.trabajo.codigo}. Ahora puedes agregar integrantes y solicitar asesor.`);
     nav('/mi-trabajo');
   };
@@ -73,14 +69,13 @@ export default function WorkForm({ editar }) {
               <Field className="col-md-7" label="Línea de investigación" error={err.linea} hint={lineaBloqueada ? 'No se puede cambiar cuando ya hay asesor' : ''}><select className={`form-select${inv(err.linea)}`} disabled={lineaBloqueada} value={f.linea} onChange={set('linea')}><option value="">Selecciona una línea</option>{LINEAS.map((l) => <option key={l}>{l}</option>)}</select></Field>
               <Field className="col-md-5" label="Carrera"><input className="form-control" readOnly value={`${user.carrera} · tomada de tu perfil`} /></Field>
             </div>
-            <Field label="Resumen" error={err.resumen} hint={<div className="d-flex justify-content-between"><span>Entre 300 y 1200 caracteres</span><span>{f.resumen.trim().length} / 1200</span></div>} className="mb-3"><textarea className={`form-control${inv(err.resumen)}`} rows={5} maxLength={1200} value={f.resumen} onChange={set('resumen')} /></Field>
+            <Field label="Resumen" error={err.resumen} hint={`Entre 300 y 1200 caracteres · ${f.resumen.trim().length} / 1200`} className="mb-3"><textarea className={`form-control${inv(err.resumen)}`} rows={5} maxLength={1200} value={f.resumen} onChange={set('resumen')} /></Field>
             <Field label="Objetivos" error={err.objetivos} className="mb-3"><textarea className={`form-control${inv(err.objetivos)}`} rows={3} maxLength={1000} value={f.objetivos} onChange={set('objetivos')} /></Field>
             <Field label="Palabras clave" error={err.palabras} hint="Entre 3 y 6 palabras clave · escribe y presiona Enter" className="mb-3"><TagsInput value={f.palabras} onChange={(v) => setF({ ...f, palabras: v })} invalid={err.palabras} placeholder="Escribe y presiona Enter…" /></Field>
             <hr />
-            <div className="d-flex justify-content-end align-items-center gap-2">
-              {!editar && guardado && <span className="aux me-auto">Borrador guardado automáticamente {guardado}</span>}
+            <div className="d-flex justify-content-end gap-2">
               <Link to="/mi-trabajo" className="btn btn-link">Cancelar</Link>
-              {!editar && <button className="btn btn-outline-primary" onClick={() => { saveDraft(user.id, f); notify('info', 'Borrador guardado', 'Podrás retomarlo cuando vuelvas a esta pantalla.'); }}>Guardar borrador</button>}
+              {!editar && <button className="btn btn-outline-primary" onClick={async () => { const r = await saveDraft(user.id, f); notify(r.ok ? 'info' : 'danger', r.ok ? 'Borrador guardado' : 'No se pudo guardar el borrador', r.ok ? 'Podrás retomarlo cuando vuelvas a esta pantalla.' : r.error); }}>Guardar borrador</button>}
               <button className="btn btn-primary" onClick={enviar}>{editar ? 'Guardar cambios' : 'Registrar trabajo'}</button>
             </div>
           </div>

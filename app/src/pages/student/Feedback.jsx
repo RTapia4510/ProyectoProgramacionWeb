@@ -1,7 +1,7 @@
 // HU-5 · Retroalimentación (índice) e historial de versiones por entregable.
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt } from '../../services/dates.jsx';
 import { EmptyState, PageHeader, Tag } from '../../components/ui.jsx';
@@ -60,7 +60,7 @@ export function FeedbackHistory() {
                   <div className="card-tfc flat p-2 px-3 d-flex justify-content-between mb-3"><span className="text-truncate small">{a.enlace.replace('https://', '')}</span><a href={a.enlace} target="_blank" rel="noreferrer" className="fw-semibold small">Abrir</a></div>
                   {a.comentarios.map((c) => <Comentario key={c.id} db={db} c={c} />)}
                   {ult && a.estado !== 'aprobado' && (
-                    <div className="d-flex gap-2 mt-2"><input className="form-control" placeholder="Responder a tu asesor…" value={resp[a.id] || ''} onChange={(x) => setResp({ ...resp, [a.id]: x.target.value })} /><button className="btn btn-outline-primary" onClick={() => { if ((resp[a.id] || '').trim().length < 5) return notify('danger', 'Escribe tu respuesta', 'El comentario es muy corto.'); addComment(a.id, resp[a.id], user); setResp({ ...resp, [a.id]: '' }); notify('success', 'Respuesta enviada', 'Tu asesor la verá en su bandeja.'); }}>Responder</button></div>
+                    <div className="d-flex gap-2 mt-2"><input className="form-control" placeholder="Responder a tu asesor…" value={resp[a.id] || ''} onChange={(x) => setResp({ ...resp, [a.id]: x.target.value })} /><button className="btn btn-outline-primary" onClick={async () => { if ((resp[a.id] || '').trim().length < 5) return notify('danger', 'Escribe tu respuesta', 'El comentario es muy corto.'); const rc = await addComment(a.id, resp[a.id], user); if (!rc.ok) return notify('danger', 'No se pudo enviar la respuesta', rc.error); setResp({ ...resp, [a.id]: '' }); notify('success', 'Respuesta enviada', 'Tu asesor la verá en su bandeja.'); }}>Responder</button></div>
                   )}
                 </div>
               )}

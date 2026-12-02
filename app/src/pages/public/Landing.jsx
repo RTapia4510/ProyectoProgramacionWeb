@@ -1,9 +1,10 @@
 // HU-1 · Landing pública: proceso en 5 etapas, asesores con cupo y cronograma.
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext.jsx';
-import { ETAPAS } from '../../data/seed.jsx';
+import { useApp } from '../../context/AppProviders.jsx';
+import { ETAPAS } from '../../data/catalogos.jsx';
 import * as D from '../../services/domain.jsx';
 import { fmt, HOY } from '../../services/dates.jsx';
+import { Link as L2 } from 'react-router-dom';
 import { Avatar, LineTags } from '../../components/ui.jsx';
 
 export default function Landing() {
@@ -43,11 +44,12 @@ export default function Landing() {
               <div><h2 className="mb-0">Asesores con cupo disponible</h2><div className="aux">Actualizado al {fmt(HOY)} · {conCupo.length} de {asesores.length} asesores</div></div>
               <Link to="/asesores" className="fw-semibold">Ver el directorio completo</Link>
             </div>
+            {conCupo.length === 0 && <div className="text-muted2 small">Por ahora ningún asesor tiene cupo disponible. Vuelve a revisar el directorio pronto.</div>}
             <div className="row g-3">
               {conCupo.slice(0, 3).map(({ a, c }) => (
                 <div className="col-md-4" key={a.id}>
                   <div className="card-tfc p-3 h-100">
-                    <div className="d-flex gap-2 align-items-center mb-2"><Avatar name={D.nombreAsesor(a)} /><div><div className="fw-semibold small">{D.nombreAsesor(a)}</div><div className="aux">{D.carreraCorta(a.departamento)}</div></div></div>
+                    <div className="d-flex gap-2 align-items-center mb-2"><Avatar name={D.nombreAsesor(a)} /><div><L2 to={`/asesores/${a.id}`} className="fw-semibold small text-reset">{D.nombreAsesor(a)}</L2><div className="aux">{D.carreraCorta(a.departamento)}</div></div></div>
                     <LineTags items={a.lineas.slice(0, 1)} />
                     <div className="small">Cupo <b className="text-ok">{c.disponible} de {c.max}</b></div>
                   </div>

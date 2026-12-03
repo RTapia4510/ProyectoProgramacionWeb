@@ -58,6 +58,37 @@ export const registrarAvance = async (req, res) => {
           };
         }
 
+                // Validar el bloqueo del último entregable
+        const todos = await Entregable.findAll({
+          where: { trabajoId: entregable.trabajoId },
+          include: [{
+            model: Avance,
+            as: 'avances'
+          }],
+          transaction
+        });
+
+        const esUltimo = entregable.orden === Math.max(
+          ...todos.map(e => e.orden)
+        );
+
+        const bloqueado =
+          esUltimo &&
+          todos.length > 1 &&
+          !ultimo &&
+          todos.some(e =>
+            e.id !== entregable.id &&
+            e.obligatorio &&
+            !e.avances.some(a => a.estado === 'aprobado')
+          );
+
+        if (bloqueado) {
+          return {
+            status: 400,
+            error: 'Primero deben aprobarse los demás entregables obligatorios'
+          };
+        }
+
         const fechaEntrega = new Intl.DateTimeFormat(
           'en-CA',
           {

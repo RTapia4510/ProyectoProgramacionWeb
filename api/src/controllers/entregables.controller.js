@@ -31,7 +31,7 @@ const validarDatos = (datos) => {
   if (!fechaLimite || !/^\d{4}-\d{2}-\d{2}$/.test(fechaLimite))
     return 'Fecha límite inválida';
 
-  if (fechaLimite < '2026-08-01' || fechaLimite > '2026-12-31')
+  if (fechaLimite < '2026-08-10' || fechaLimite > '2026-12-19')
     return 'La fecha debe pertenecer al semestre 2026-2';
 
   if (!Number.isInteger(peso) || peso < 5 || peso > 40)

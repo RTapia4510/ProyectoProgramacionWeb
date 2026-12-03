@@ -1,5 +1,6 @@
 // HU-7 · Gestión de cuentas por la coordinación: bloqueo, validación de asesores, cupos e invitaciones.
 import usuarioRepo from '../repositories/usuario.repository.js';
+import { sequelize, Usuario, Asesor } from '../models/relaciones.js';
 import invitacionRepo from '../repositories/invitacion.repository.js';
 import { cupoDeAsesor } from './cupo.service.js';
 import { invitacion as serializarInvitacion, usuarioCompleto } from './serializadores.service.js';
@@ -20,6 +21,18 @@ const cupoValido = (valor, minimo = 1) => {
   return n;
 };
 
+async function cargarAsesor(idUsuario) {
+  const asesor = await Asesor.findOne({
+    where: { idUsuario }
+  });
+
+  if (!asesor) {
+    throw noEncontrado('No encontramos el registro del asesor.');
+  }
+
+  return asesor;
+}
+
 export async function bloquearUsuario(admin, id, { motivo }) {
   const u = await cargarUsuario(id);
   if (u.id === admin.id) throw conflicto('No puedes bloquear tu propia cuenta.');
@@ -36,8 +49,43 @@ export async function desbloquearUsuario(id) {
 
 export async function validarAsesor(id, { cupoMax }) {
   const u = await cargarUsuario(id);
-  if (u.rol !== 'asesor' || u.estado !== 'por_validar') throw conflicto('Solo se pueden validar cuentas de asesor pendientes.');
-  return { user: usuarioCompleto(await actualizarYObtener(usuarioRepo, id, { estado: 'activo', cupoMax: cupoValido(cupoMax) })) };
+
+  if (u.rol !== 'asesor' || u.estado !== 'por_validar') {
+    throw conflicto('Solo se pueden validar cuentas de asesor pendientes.');
+  }
+
+  const cupo = cupoValido(cupoMax);
+
+  const resultado = await sequelize.transaction(async (transaction) => {
+    const asesor = await Asesor.findOne({
+      where: { idUsuario: u.id },
+      transaction
+    });
+
+    if (!asesor) {
+      throw noEncontrado('No encontramos el registro del asesor.');
+    }
+
+    await asesor.update(
+      { cupoMax: cupo },
+      { transaction }
+    );
+
+    await u.update(
+      { estado: 'activo' },
+      { transaction }
+    );
+
+    return asesor;
+  });
+
+  return {
+    user: {
+      ...usuarioCompleto(u),
+      ...resultado.toJSON(),
+      id: u.id
+    }
+  };
 }
 
 export async function rechazarAsesor(id) {
@@ -49,9 +97,35 @@ export async function rechazarAsesor(id) {
 
 export async function actualizarCupo(id, { cupoMax }) {
   const u = await cargarUsuario(id);
-  if (u.rol !== 'asesor' || u.estado !== 'activo') throw conflicto('Solo se puede cambiar el cupo de un asesor activo.');
-  const { cargo } = await cupoDeAsesor(u);
-  return { user: usuarioCompleto(await actualizarYObtener(usuarioRepo, id, { cupoMax: cupoValido(cupoMax, Math.max(1, cargo)) })) };
+
+  if (u.rol !== 'asesor' || u.estado !== 'activo') {
+    throw conflicto('Solo se puede cambiar el cupo de un asesor activo.');
+  }
+
+  const asesor = await cargarAsesor(u.id);
+
+  // Se incorpora el id del usuario para calcular su carga actual.
+  const asesorConId = {
+    ...asesor.toJSON(),
+    id: u.id
+  };
+
+  const { cargo } = await cupoDeAsesor(asesorConId);
+
+  const cupo = cupoValido(
+    cupoMax,
+    Math.max(1, cargo)
+  );
+
+  await asesor.update({ cupoMax: cupo });
+
+  return {
+    user: {
+      ...usuarioCompleto(u),
+      ...asesor.toJSON(),
+      id: u.id
+    }
+  };
 }
 
 export async function invitarCoordinador({ nombres, apellidos, email }) {

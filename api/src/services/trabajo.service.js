@@ -43,7 +43,7 @@ export async function crearTrabajo(usuario, f) {
   const numero = String(requerir(await trabajoRepo.getSiguienteNumero())).padStart(3, '0');
   // El repositorio crea el trabajo, su equipo y descarta el borrador en una sola transacción.
   const creado = requerir(await trabajoRepo.createConEquipo({
-    datos: { id: `t${numero}`, codigo: `TFC-2026-2-${numero}`, carrera: usuario.carrera, estado: 'propuesta', responsableId: usuario.id, registrado: hoy(), ...datos },
+    datos: { codigo: `TFC-2026-2-${numero}`, carrera: usuario.carrera, estado: 'propuesta', responsableId: usuario.id, registrado: hoy(), ...datos },
     integrantes: [usuario.id],
     borradorUsuarioId: usuario.id,
   }), 'No se pudo registrar el trabajo.');

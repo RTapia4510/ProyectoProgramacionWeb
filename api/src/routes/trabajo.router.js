@@ -1,23 +1,34 @@
+import { autenticar, requerirRol } from '../middlewares/auth.js';
 import { Router } from 'express';
 import * as c from '../controllers/trabajo.controller.js';
-import { autenticar, requerirRol } from '../middlewares/auth.js';
 
 const router = Router();
-router.use(autenticar);
 
-router.get('/', requerirRol('admin'), c.listar);
-router.post('/', requerirRol('estudiante'), c.crear);
-router.put('/borrador', requerirRol('estudiante'), c.guardarBorrador); // antes de '/:id'
-router.get('/:id', c.obtener);
-router.put('/:id', requerirRol('estudiante'), c.actualizar);
-router.patch('/:id/estado', requerirRol('estudiante'), c.cambiarEstado);
-router.post('/:id/integrantes', requerirRol('estudiante'), c.agregarIntegrante);
-router.delete('/:id/integrantes/:usuarioId', requerirRol('estudiante'), c.retirarIntegrante);
-router.patch('/:id/responsable', requerirRol('estudiante'), c.cambiarResponsable);
-router.post('/:id/terminar-asesoria', requerirRol('asesor'), c.terminarAsesoria);
+// Administración
+router.get('/', autenticar, requerirRol('admin'), c.listar);
 
-// Plan de entregables del trabajo
-router.get('/:id/entregables', c.obtenerPlan);
-router.post('/:id/entregables/plantilla', requerirRol('asesor'), c.aplicarPlantilla);
-router.post('/:id/entregables', requerirRol('asesor'), c.agregarEntregable);
+// Registro de trabajos
+router.post('/', autenticar, requerirRol('estudiante'), c.crear);
+router.put('/borrador', autenticar, requerirRol('estudiante'), c.guardarBorrador);
+
+// Consulta
+router.get('/:id', autenticar, c.obtener);
+
+// Modificación del trabajo: estudiante responsable
+router.put('/:id', autenticar, requerirRol('estudiante'), c.actualizar);
+router.patch('/:id/estado', autenticar, requerirRol('estudiante'), c.cambiarEstado);
+
+// Gestión del equipo: estudiante responsable
+router.post('/:id/integrantes', autenticar, requerirRol('estudiante'), c.agregarIntegrante);
+router.delete('/:id/integrantes/:usuarioId', autenticar, requerirRol('estudiante'), c.retirarIntegrante);
+router.patch('/:id/responsable', autenticar, requerirRol('estudiante'), c.cambiarResponsable);
+
+// Gestión de asesoría
+router.post('/:id/terminar-asesoria', autenticar, requerirRol('asesor'), c.terminarAsesoria);
+
+// Plan de entregables
+router.get('/:id/entregables', autenticar, c.obtenerPlan);
+router.post('/:id/entregables/plantilla', autenticar, requerirRol('asesor'), c.aplicarPlantilla);
+router.post('/:id/entregables', autenticar, requerirRol('asesor'), c.agregarEntregable);
+
 export default router;

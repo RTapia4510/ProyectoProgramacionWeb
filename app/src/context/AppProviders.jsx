@@ -35,10 +35,22 @@ export function AppProvider({ children }) {
 export function useApp() {
   const auth = useAuth();
   const datos = useData();
-  // Sin token no hay usuario (aunque la foto de datos anterior siga en memoria hasta recargar).
-  const user = auth.token ? datos.me || auth.usuarioSesion : null;
+
+  // Sin sesión activa no existe un usuario autenticado.
+  const user = auth.sesionActiva
+    ? datos.me || auth.usuarioSesion
+    : null;
+
   return {
-    ...useNotificaciones(), ...auth, ...datos, ...useCuenta(), ...useTrabajos(), ...useAsesoria(),
-    ...useEntregables(), ...useSustentaciones(), ...useAdmin(), user,
+    ...useNotificaciones(),
+    ...auth,
+    ...datos,
+    ...useCuenta(),
+    ...useTrabajos(),
+    ...useAsesoria(),
+    ...useEntregables(),
+    ...useSustentaciones(),
+    ...useAdmin(),
+    user,
   };
 }

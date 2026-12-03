@@ -18,7 +18,8 @@ async function cargarContexto(entregableId) {
   const plan = await entregableRepo.findByTrabajo(trabajo.id);
   const avances = await avanceRepo.findByEntregables(plan.map((e) => e.id));
   const todos = plan.map((e) => ({ entregable: e, avances: avances.filter((a) => a.entregableId === e.id) }));
-  const propio = todos.find((x) => x.entregable.id === entregableId);
+  const propio = todos.find((x) => String(x.entregable.id) === String(entregableId));
+  if (!propio) throw noEncontrado('No encontramos el entregable en el plan.');
   return { entregable, trabajo, todos, propio };
 }
 

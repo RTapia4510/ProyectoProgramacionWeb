@@ -4,11 +4,11 @@ import sequelize from '../config/database.js';
 // Tabla intermedia: integrantes de cada trabajo (equipo de 1 a 3 estudiantes).
 const TrabajoIntegrante = sequelize.define('TrabajoIntegrante', {
   trabajoId: { 
-    type: DataTypes.STRING, 
+    type: DataTypes.INTEGER, 
     primaryKey: true 
   },
   usuarioId: { 
-    type: DataTypes.STRING, 
+    type: DataTypes.INTEGER, 
     primaryKey: true 
   },
 }, {

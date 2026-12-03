@@ -38,39 +38,39 @@ export function crearDatosEjemplo() {
     est(19, 'Lucero', 'Paredes Quiroz', 'lparedes', '20211290', 'Ingeniería de Sistemas'),
     est(20, 'Joaquín', 'Rivera Tello', 'jrivera', '20211333', 'Ingeniería de Sistemas', 'Noveno'),
     est(21, 'Ricardo', 'Neyra Huerta', 'rneyra', '20210655', 'Ingeniería Civil', 'Décimo', { estado: 'bloqueado', motivoBloqueo: 'Retiro del semestre solicitado por la Secretaría Académica.' }),
-    ase(1, 'Dra.', 'Doctor', 'Mariela', 'Quispe Ramos', 'mquispe', 'Ingeniería de Sistemas', ['Ciencia de datos aplicada', 'Innovación educativa', 'Ingeniería de software'], 6, 0, 2.4, 34,
+    ase(22, 'Dra.', 'Doctor', 'Mariela', 'Quispe Ramos', 'mquispe', 'Ingeniería de Sistemas', ['Ciencia de datos aplicada', 'Innovación educativa', 'Ingeniería de software'], 6, 0, 2.4, 34,
       'Doce años como docente investigadora en analítica educativa. Ha asesorado 34 trabajos de fin de carrera, con publicaciones sobre predicción de rendimiento académico y minería de datos en plataformas virtuales.', { concluidos: 29, jurados: 11, juradosBase: 0 }),
-    ase(2, 'Mg.', 'Magíster', 'Julio César', 'Vargas Aliaga', 'jvargas', 'Ingeniería Industrial', ['Gestión de operaciones'], 5, 1, 1.9, 15,
+    ase(23, 'Mg.', 'Magíster', 'Julio César', 'Vargas Aliaga', 'jvargas', 'Ingeniería Industrial', ['Gestión de operaciones'], 5, 1, 1.9, 15,
       'Simulación de procesos y logística urbana. Consultor en cadenas de suministro para pymes de Lima.'),
-    ase(3, 'Dra.', 'Doctor', 'Gabriela', 'Torres Anchante', 'gtorres', 'Estudios Generales', ['Automatización y control', 'Innovación educativa'], 5, 2, 2.7, 6,
+    ase(24, 'Dra.', 'Doctor', 'Gabriela', 'Torres Anchante', 'gtorres', 'Estudios Generales', ['Automatización y control', 'Innovación educativa'], 5, 2, 2.7, 6,
       'Instrumentación para laboratorios y didáctica de la ingeniería.', { conflictos: { t012: 'dictó clases al equipo en 2026-1', t006: 'dictó clases al equipo en 2026-1' } }),
-    ase(4, 'Mg.', 'Magíster', 'Andrés', 'Chávez Ninahuanca', 'achavez', 'Ingeniería Industrial', ['Automatización y control'], 6, 2, 2.2, 8,
+    ase(25, 'Mg.', 'Magíster', 'Andrés', 'Chávez Ninahuanca', 'achavez', 'Ingeniería Industrial', ['Automatización y control'], 6, 2, 2.2, 8,
       'Visión artificial en líneas de producción y control estadístico de calidad.'),
-    ase(5, 'Dr.', 'Doctor', 'Pedro', 'Salazar Huamán', 'psalazar', 'Ingeniería de Sistemas', ['Automatización y control', 'Ingeniería de software'], 5, 3, 2.0, 12,
+    ase(26, 'Dr.', 'Doctor', 'Pedro', 'Salazar Huamán', 'psalazar', 'Ingeniería de Sistemas', ['Automatización y control', 'Ingeniería de software'], 5, 3, 2.0, 12,
       'Sistemas embebidos, sensórica e internet de las cosas.', { juradosBase: 1 }),
-    ase(6, 'Mg.', 'Magíster', 'Sandra', 'Bustamante Ríos', 'sbustamante', 'Ingeniería Industrial', ['Automatización y control', 'Gestión de operaciones'], 4, 2, 3.8, 15,
+    ase(27, 'Mg.', 'Magíster', 'Sandra', 'Bustamante Ríos', 'sbustamante', 'Ingeniería Industrial', ['Automatización y control', 'Gestión de operaciones'], 4, 2, 3.8, 15,
       'Simulación de procesos y mejora continua.', { juradosBase: 2 }),
-    ase(7, 'Ing.', 'Ingeniero', 'Luis Fernando', 'Ocampo Salas', 'locampo', 'Ingeniería Civil', ['Automatización y control'], 5, 4, 5.1, 20,
+    ase(28, 'Ing.', 'Ingeniero', 'Luis Fernando', 'Ocampo Salas', 'locampo', 'Ingeniería Civil', ['Automatización y control'], 5, 4, 5.1, 20,
       'Monitoreo estructural y ambiental con sensores.', { juradosBase: 3 }),
-    ase(8, 'Dr.', 'Doctor', 'Ricardo', 'Cárdenas Loyza', 'rcardenas', 'Ingeniería Civil', ['Sostenibilidad urbana'], 4, 3, 2.8, 18,
+    ase(29, 'Dr.', 'Doctor', 'Ricardo', 'Cárdenas Loyza', 'rcardenas', 'Ingeniería Civil', ['Sostenibilidad urbana'], 4, 3, 2.8, 18,
       'Resiliencia urbana y gestión de riesgos en laderas.', { juradosBase: 1 }),
-    ase(9, 'Mg.', 'Magíster', 'Héctor', 'Mendoza Cárcamo', 'hmendoza', 'Ingeniería Civil', ['Automatización y control', 'Sostenibilidad urbana'], 6, 5, 3.1, 9,
+    ase(30, 'Mg.', 'Magíster', 'Héctor', 'Mendoza Cárcamo', 'hmendoza', 'Ingeniería Civil', ['Automatización y control', 'Sostenibilidad urbana'], 6, 5, 3.1, 9,
       'Monitoreo ambiental con sensores de bajo costo.'),
-    ase(10, 'Dr.', 'Doctor', 'Hugo', 'Lazo Medina', 'hlazo', 'Ingeniería de Sistemas', [], 0, 0, 0, 0, '', { estado: 'por_validar', solicitadoEl: '2026-09-02' }),
-    ase(11, 'Mg.', 'Magíster', 'Carolina', 'Ibáñez Ruiz', 'cibanez', 'Ingeniería Industrial', [], 0, 0, 0, 0, '', { estado: 'por_validar', solicitadoEl: '2026-09-04' }),
-    { ...base, id: 1, rol: 'admin', nombres: 'Carmen Rosa', apellidos: 'Velásquez Ayala', email: 'cvelasquez@ulima.edu.pe', telefono: '999 000 111', departamento: 'Coordinación TFC' },
+    ase(31, 'Dr.', 'Doctor', 'Hugo', 'Lazo Medina', 'hlazo', 'Ingeniería de Sistemas', [], 0, 0, 0, 0, '', { estado: 'por_validar', solicitadoEl: '2026-09-02' }),
+    ase(32, 'Mg.', 'Magíster', 'Carolina', 'Ibáñez Ruiz', 'cibanez', 'Ingeniería Industrial', [], 0, 0, 0, 0, '', { estado: 'por_validar', solicitadoEl: '2026-09-04' }),
+    { ...base, id: 33, rol: 'admin', nombres: 'Carmen Rosa', apellidos: 'Velásquez Ayala', email: 'cvelasquez@ulima.edu.pe', telefono: '999 000 111', departamento: 'Coordinación TFC' },
   ];
 
   const T = (n, titulo, linea, carrera, estado, responsableId, integrantes, asesorId, resumen, extra = {}) => ({
-    id: `t${n}`, codigo: `TFC-2026-2-${n}`, titulo, linea, carrera, estado, responsableId, integrantes, asesorId,
+    clave: `t${n}`, codigo: `TFC-2026-2-${n}`, titulo, linea, carrera, estado, responsableId, integrantes, asesorId,
     resumen, objetivos: '1. Construir la base de información. 2. Desarrollar y comparar alternativas. 3. Validar con el usuario final.',
     palabras: ['investigación', 'ingeniería', 'análisis'], registrado: '2026-08-20', motivoEstado: '', cerradoEn: null, ...extra,
   });
   const trabajos = [
-    T('047', 'Modelo predictivo de deserción en estudiantes de primer ciclo', 'Ciencia de datos aplicada', 'Ingeniería de Sistemas', 'en_desarrollo', 1, [1, 2], 1,
+    T('047', 'Modelo predictivo de deserción en estudiantes de primer ciclo', 'Ciencia de datos aplicada', 'Ingeniería de Sistemas', 'en_desarrollo', 1, [1, 2], 22,
       'Se propone un modelo de clasificación que estime la probabilidad de deserción de estudiantes de primer ciclo a partir de datos académicos y de asistencia del periodo 2022-2025, con el fin de anticipar intervenciones de tutoría.',
       { registrado: '2026-08-18', palabras: ['deserción', 'aprendizaje automático', 'primer ciclo'], objetivos: '1. Construir la base analítica del periodo 2022-2025. 2. Entrenar y comparar tres modelos de clasificación. 3. Validar el modelo con la Oficina de Tutoría.' }),
-    T('012', 'Optimización de rutas de reparto para comercios de Lima Metropolitana', 'Gestión de operaciones', 'Ingeniería Industrial', 'concluido', 4, [4, 5], 2,
+    T('012', 'Optimización de rutas de reparto para comercios de Lima Metropolitana', 'Gestión de operaciones', 'Ingeniería Industrial', 'concluido', 4, [4, 5], 23,
       'Se diseñó un modelo de ruteo con ventanas de tiempo para 42 comercios de abarrotes de Lima Metropolitana, con una reducción simulada de 18% en distancia recorrida frente a la operación actual.',
       { registrado: '2026-08-12', cerradoEn: '2026-09-05', motivoEstado: 'Informe final aprobado por el asesor.', palabras: ['ruteo', 'logística', 'Lima'] }),
     T('051', 'Automatización del control de calidad en líneas de envasado de conservas', 'Automatización y control', 'Ingeniería Industrial', 'propuesta', 5, [5, 6], null,
@@ -78,86 +78,86 @@ export function crearDatosEjemplo() {
       { registrado: '2026-08-26', palabras: ['visión artificial', 'control de calidad', 'envasado'] }),
     T('029', 'Detección temprana de fallas en bombas de agua mediante señales de vibración', 'Ciencia de datos aplicada', 'Ingeniería Civil', 'propuesta', 7, [7, 3], null,
       'Análisis de señales de vibración para anticipar fallas en bombas de agua de una planta de tratamiento.', { registrado: '2026-08-25' }),
-    T('018', 'Plataforma de tutoría entre pares para cursos de matemática básica', 'Innovación educativa', 'Ingeniería de Sistemas', 'en_desarrollo', 8, [8], 1,
+    T('018', 'Plataforma de tutoría entre pares para cursos de matemática básica', 'Innovación educativa', 'Ingeniería de Sistemas', 'en_desarrollo', 8, [8], 22,
       'Plataforma web que conecta estudiantes avanzados con ingresantes para tutorías de matemática básica.', { registrado: '2026-08-14' }),
-    T('006', 'Clasificación automática de reclamos ciudadanos en municipalidades distritales', 'Ciencia de datos aplicada', 'Ingeniería de Sistemas', 'concluido', 3, [3, 6], 1,
+    T('006', 'Clasificación automática de reclamos ciudadanos en municipalidades distritales', 'Ciencia de datos aplicada', 'Ingeniería de Sistemas', 'concluido', 3, [3, 6], 22,
       'Modelo de clasificación de texto para derivar reclamos ciudadanos al área municipal correspondiente.', { registrado: '2026-08-11', cerradoEn: '2026-09-05', motivoEstado: 'Informe final aprobado por la asesora.' }),
     T('033', 'Tablero de indicadores de asistencia para colegios públicos de Lima Sur', 'Innovación educativa', 'Ingeniería de Sistemas', 'propuesta', 9, [9], null,
       'Tablero de indicadores de asistencia escolar para apoyar la gestión de directores de colegios públicos.', { registrado: '2026-08-27' }),
-    T('021', 'Evaluación de techos verdes en la reducción de isla de calor en San Isidro', 'Sostenibilidad urbana', 'Ingeniería Civil', 'en_desarrollo', 11, [11, 12], 7,
+    T('021', 'Evaluación de techos verdes en la reducción de isla de calor en San Isidro', 'Sostenibilidad urbana', 'Ingeniería Civil', 'en_desarrollo', 11, [11, 12], 28,
       'Medición del efecto de techos verdes sobre la temperatura superficial en edificios de San Isidro.', { registrado: '2026-08-15' }),
-    T('040', 'Reducción de mermas en almacenes de productos perecibles en Lima Norte', 'Gestión de operaciones', 'Ingeniería Industrial', 'en_desarrollo', 13, [13, 14], 2,
+    T('040', 'Reducción de mermas en almacenes de productos perecibles en Lima Norte', 'Gestión de operaciones', 'Ingeniería Industrial', 'en_desarrollo', 13, [13, 14], 23,
       'Propuesta de mejora de inventarios y rotación para reducir mermas en almacenes de perecibles.', { registrado: '2026-08-13' }),
     T('055', 'Monitoreo de calidad del aire con sensores de bajo costo en Ate', 'Automatización y control', 'Ingeniería Civil', 'propuesta', 10, [10], null,
       'Red de sensores de bajo costo para monitoreo de material particulado en Ate.', { registrado: '2026-08-28' }),
-    T('024', 'Programación de turnos en policlínicos municipales con simulación discreta', 'Gestión de operaciones', 'Ingeniería Industrial', 'en_desarrollo', 15, [15, 16], 6,
+    T('024', 'Programación de turnos en policlínicos municipales con simulación discreta', 'Gestión de operaciones', 'Ingeniería Industrial', 'en_desarrollo', 15, [15, 16], 27,
       'Simulación discreta para programar turnos de personal en policlínicos municipales.', { registrado: '2026-08-16' }),
-    T('009', 'Refuerzo estructural de viviendas autoconstruidas en laderas de Carabayllo', 'Sostenibilidad urbana', 'Ingeniería Civil', 'desistido', 17, [17, 18], 8,
+    T('009', 'Refuerzo estructural de viviendas autoconstruidas en laderas de Carabayllo', 'Sostenibilidad urbana', 'Ingeniería Civil', 'desistido', 17, [17, 18], 29,
       'Alternativas de refuerzo para viviendas autoconstruidas en laderas.', { registrado: '2026-08-10', cerradoEn: '2026-09-01', motivoEstado: 'El equipo no logró acceso a las viviendas para la toma de datos en campo.' }),
   ];
 
   const entregables = [];
   const avances = [];
-  const C = (id, autorId, rol, texto, fecha) => ({ id, autorId, rol, texto, fecha });
+  const C = (autorId, rol, texto, fecha) => ({autorId, rol, texto, fecha });
   const mk = (eid, v, descripcion, fechaEntrega, estado, fechaRevision, comentarios, retraso = false) =>
-    avances.push({ id: `${eid}-v${v}`, entregableId: eid, version: v, enlace: `https://drive.google.com/file/d/${eid}-v${v}`, descripcion, fechaEntrega, estado, retraso, fechaRevision, comentarios });
+    avances.push({ clave: `${eid}-v${v}`, entregableClave: eid, version: v, enlace: `https://drive.google.com/file/d/${eid}-v${v}`, descripcion, fechaEntrega, estado, retraso, fechaRevision, comentarios });
   const plan = (tid, aid, fechas, aprobados) =>
     PLANTILLA.forEach((p, i) => {
-      const id = `${tid}-e${i + 1}`;
-      entregables.push({ id, trabajoId: tid, orden: i + 1, nombre: p.nombre, descripcion: p.descripcion, fechaLimite: fechas[i], peso: p.peso, obligatorio: true });
+      const clave = `${tid}-e${i + 1}`;
+      entregables.push({ clave, trabajoClave: tid, orden: i + 1, nombre: p.nombre, descripcion: p.descripcion, fechaLimite: fechas[i], peso: p.peso, obligatorio: true });
       if (i < aprobados) {
         const ent = cap(sumarDias(fechas[i], -3));
         const rev = cap(sumarDias(ent, 2));
-        mk(id, 1, 'Primera versión del entregable.', ent, 'aprobado', rev, [C(`${id}-c1`, aid, 'asesor', 'Aprobado. Cumple con lo solicitado.', rev)]);
+        mk(clave, 1, 'Primera versión del entregable.', ent, 'aprobado', rev, [C(aid, 'asesor', 'Aprobado. Cumple con lo solicitado.', rev)]);
       }
     });
   const EARLY = ['2026-08-14', '2026-08-21', '2026-08-28', '2026-09-04', '2026-11-27'];
   const FIN = ['2026-08-10', '2026-08-17', '2026-08-24', '2026-08-31', '2026-09-04'];
 
   // 047 (Rosa): 55%, con un entregable vencido sin presentar
-  plan('t047', 1, ['2026-08-28', '2026-09-18', '2026-10-09', '2026-08-30', '2026-11-27'], 0);
-  mk('t047-e1', 1, 'Versión inicial con alcance y cronograma.', '2026-08-14', 'observado', '2026-08-16', [C(1, 1, 'asesor', 'Falta delimitar el alcance a una sola facultad y agregar el cronograma Gantt.', '2026-08-16')]);
-  mk('t047-e1', 2, 'Se agregó el cronograma Gantt.', '2026-08-20', 'observado', '2026-08-22', [C(2, 1, 'asesor', 'El alcance sigue siendo muy amplio; limítalo a una facultad.', '2026-08-22')]);
-  mk('t047-e1', 3, 'Se incorporó el cronograma Gantt y se ajustó el alcance a una sola facultad, según lo observado en la versión 2.', '2026-08-26', 'aprobado', '2026-08-29', [C(3, 1, 'asesor', 'Aprobado. Alcance y cronograma coherentes con el semestre.', '2026-08-29')]);
-  mk('t047-e2', 1, 'Marco teórico con 24 fuentes de los últimos cinco años.', '2026-08-30', 'aprobado', '2026-09-02', [C(4, 1, 'asesor', 'Aprobado. Buena revisión de literatura.', '2026-09-02')]);
-  mk('t047-e3', 1, 'Diseño metodológico con partición simple de los datos.', '2026-08-２６', 'observado', '２０２６－０８－３０', [C(5, 1, 'asesor', 'Falta justificar el tamaño de muestra y precisar la técnica de validación. Revisa también la definición operativa de «deserción».', '２０２６－０８－３０')]);
+  plan('t047', 22, ['2026-08-28', '2026-09-18', '2026-10-09', '2026-08-30', '2026-11-27'], 0);
+  mk('t047-e1', 1, 'Versión inicial con alcance y cronograma.', '2026-08-14', 'observado', '2026-08-16', [C(22, 'asesor', 'Falta delimitar el alcance a una sola facultad y agregar el cronograma Gantt.', '2026-08-16')]);
+  mk('t047-e1', 2, 'Se agregó el cronograma Gantt.', '2026-08-20', 'observado', '2026-08-22', [C(22, 'asesor', 'El alcance sigue siendo muy amplio; limítalo a una facultad.', '2026-08-22')]);
+  mk('t047-e1', 3, 'Se incorporó el cronograma Gantt y se ajustó el alcance a una sola facultad, según lo observado en la versión 2.', '2026-08-26', 'aprobado', '2026-08-29', [C(22, 'asesor', 'Aprobado. Alcance y cronograma coherentes con el semestre.', '2026-08-29')]);
+  mk('t047-e2', 1, 'Marco teórico con 24 fuentes de los últimos cinco años.', '2026-08-30', 'aprobado', '2026-09-02', [C(22, 'asesor', 'Aprobado. Buena revisión de literatura.', '2026-09-02')]);
+  mk('t047-e3', 1, 'Diseño metodológico con partición simple de los datos.', '2026-08-26', 'observado', '2026-08-30', [C(22, 'asesor', 'Falta justificar el tamaño de muestra y precisar la técnica de validación. Revisa también la definición operativa de «deserción».', '2026-08-30')]);
   mk('t047-e3', 2, 'Se añadió el cálculo del tamaño de muestra (n=384) y se reemplazó la partición simple por validación cruzada de 5 pliegues, según lo observado en la versión 1.', '2026-09-01', 'aprobado', '2026-09-04', [
-    C(6, 1, 'estudiante', 'Corregido en la versión 2. Adoptamos la definición de la Oficina de Registro: dos ciclos consecutivos sin matrícula.', '2026-09-01'),
-    C(7, 1, 'asesor', 'Metodología correcta. Pasa a resultados preliminares con la muestra estratificada por carrera.', '2026-09-04')]);
+    C(1, 'estudiante', 'Corregido en la versión 2. Adoptamos la definición de la Oficina de Registro: dos ciclos consecutivos sin matrícula.', '2026-09-01'),
+    C(22, 'asesor', 'Metodología correcta. Pasa a resultados preliminares con la muestra estratificada por carrera.', '2026-09-04')]);
 
-  plan('t012', 2, FIN, 5);
-  plan('t006', 1, FIN, 5);
-  plan('t018', 1, ['2026-08-21', '2026-08-24', '2026-09-04', '2026-09-25', '2026-11-27'], 1);
+  plan('t012', 23, FIN, 5);
+  plan('t006', 22, FIN, 5);
+  plan('t018', 22, ['2026-08-21', '2026-08-24', '2026-09-04', '2026-09-25', '2026-11-27'], 1);
   mk('t018-e2', 1, 'Marco teórico sobre tutoría entre pares.', '2026-08-25', 'entregado', null, [], true);
   mk('t018-e3', 1, 'Diseño metodológico del piloto con 40 estudiantes.', '2026-09-02', 'entregado', null, []);
-  plan('t021', 7, EARLY, 2);
-  plan('t040', 2, EARLY, 4);
-  plan('t024', 6, EARLY, 1);
-  plan('t009', 8, EARLY, 1);
+  plan('t021', 28, EARLY, 2);
+  plan('t040', 23, EARLY, 4);
+  plan('t024', 27, EARLY, 1);
+  plan('t009', 29, EARLY, 1);
 
-  const S = (id, trabajoId, asesorId, fecha, estado, mensaje, extra = {}) => ({ id, trabajoId, asesorId, fecha, estado, mensaje, fechaResolucion: null, motivo: '', ...extra });
+  const S = (trabajoClave, asesorId, fecha, estado, mensaje, extra = {}) => ({trabajoClave, asesorId, fecha, estado, mensaje, fechaResolucion: null, motivo: '', ...extra });
   const OK = { fechaResolucion: '2026-08-21' };
   const solicitudes = [
-    S(1, 't029', 1, '2026-09-01', 'pendiente', 'Su trabajo sobre analítica predictiva en mantenimiento fue el punto de partida de nuestra propuesta. Contamos con 14 meses de registros de vibración de la planta de Lurín.'),
-    S(2, 't033', 1, '2026-09-03', 'pendiente', 'Trabajo con la UGEL 01 y necesito orientación metodológica para validar los indicadores con los directores de tres colegios.'),
-    S(3, 't055', 3, '2026-09-02', 'pendiente', 'Buscamos asesoría en instrumentación; contamos con tres sensores y acceso a la estación de Ate.'),
-    S(4, 't047', 1, '2026-08-19', 'aceptada', 'Nos interesa su línea de analítica educativa.', OK),
-    S(5, 't018', 1, '2026-08-15', 'aceptada', 'Queremos validar la plataforma con estudiantes de primer ciclo.', OK),
-    S(6, 't006', 1, '2026-08-12', 'aceptada', 'Clasificación de texto aplicada a gestión pública.', OK),
-    S(7, 't012', 2, '2026-08-13', 'aceptada', 'Optimización de rutas con datos reales.', OK),
-    S(8, 't040', 2, '2026-08-14', 'aceptada', 'Mermas en perecibles.', OK),
-    S(9, 't021', 7, '2026-08-16', 'aceptada', 'Techos verdes y confort térmico.', OK),
-    S(10, 't024', 6, '2026-08-17', 'aceptada', 'Simulación de turnos.', OK),
-    S(11, 't009', 8, '2026-08-11', 'aceptada', 'Refuerzo estructural en laderas.', OK),
-    S(12, 't051', 7, '2026-08-30', 'rechazada', 'Visión artificial en conservas.', { fechaResolucion: '2026-09-03', motivo: 'Cupo completo desde el 03/09/2026.' }),
+    S('t029', 22, '2026-09-01', 'pendiente', 'Su trabajo sobre analítica predictiva en mantenimiento fue el punto de partida de nuestra propuesta. Contamos con 14 meses de registros de vibración de la planta de Lurín.'),
+    S('t033', 22, '2026-09-03', 'pendiente', 'Trabajo con la UGEL 01 y necesito orientación metodológica para validar los indicadores con los directores de tres colegios.'),
+    S('t055', 24, '2026-09-02', 'pendiente', 'Buscamos asesoría en instrumentación; contamos con tres sensores y acceso a la estación de Ate.'),
+    S('t047', 22, '2026-08-19', 'aceptada', 'Nos interesa su línea de analítica educativa.', OK),
+    S('t018', 22, '2026-08-15', 'aceptada', 'Queremos validar la plataforma con estudiantes de primer ciclo.', OK),
+    S('t006', 22, '2026-08-12', 'aceptada', 'Clasificación de texto aplicada a gestión pública.', OK),
+    S('t012', 23, '2026-08-13', 'aceptada', 'Optimización de rutas con datos reales.', OK),
+    S('t040', 23, '2026-08-14', 'aceptada', 'Mermas en perecibles.', OK),
+    S('t021', 28, '2026-08-16', 'aceptada', 'Techos verdes y confort térmico.', OK),
+    S('t024', 27, '2026-08-17', 'aceptada', 'Simulación de turnos.', OK),
+    S('t009', 29, '2026-08-11', 'aceptada', 'Refuerzo estructural en laderas.', OK),
+    S('t051', 28, '2026-08-30', 'rechazada', 'Visión artificial en conservas.', { fechaResolucion: '2026-09-03', motivo: 'Cupo completo desde el 03/09/2026.' }),
   ];
 
   const sustentaciones = [
-    { id: 1, trabajoId: 't012', fecha: '2026-12-11', hora: '10:00', sala: 'A-402', modalidad: 'Presencial', jurado: [8, 6, 7], presidenteId: 8, estado: 'programada', programadaEl: '2026-09-05', acta: null },
+    { trabajoClave: 't012', fecha: '2026-12-11', hora: '10:00', sala: 'A-402', modalidad: 'Presencial', jurado: [29, 27, 28], presidenteId: 29, estado: 'programada', programadaEl: '2026-09-05', acta: null },
   ];
 
   const invitaciones = [
-    { id: 1, token: 'demo-coord-2026', nombres: 'Luis', apellidos: 'Paredes Gil', email: 'lparedes@ulima.edu.pe', estado: 'pendiente', fecha: '2026-09-04' },
+    { token: 'demo-coord-2026', nombres: 'Luis', apellidos: 'Paredes Gil', email: 'lparedes@ulima.edu.pe', estado: 'pendiente', fecha: '2026-09-04' },
   ];
 
   return { usuarios, trabajos, solicitudes, entregables, avances, sustentaciones, invitaciones, borradores: {} };

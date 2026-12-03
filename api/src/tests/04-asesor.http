@@ -1,0 +1,110 @@
+@baseUrl = http://localhost:3005/api
+@trabajoId = 4
+@solicitudId = 1
+@entregableId = 44
+@avanceId = 26
+
+### Iniciar sesión como asesora de prueba
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "mquispe@ulima.edu.pe",
+  "password": "Demo1234"
+}
+
+### Consultar sesión
+GET {{baseUrl}}/auth/me
+
+### Actualizar ficha del asesor
+PUT {{baseUrl}}/asesores/me
+Content-Type: application/json
+
+{
+  "grado": "Doctor",
+  "departamento": "Ingeniería de Sistemas",
+  "lineas": ["Ciencia de datos aplicada", "Innovación educativa"],
+  "experiencia": "Docente investigadora con experiencia en analítica educativa, minería de datos y dirección de trabajos de investigación universitaria.",
+  "cupoMax": 6
+}
+
+### Directorio de asesores
+GET {{baseUrl}}/asesores
+
+### Aceptar solicitud de asesoría (reemplazar id)
+PATCH {{baseUrl}}/solicitudes/{{solicitudId}}/aceptar
+
+### Rechazar solicitud de asesoría (motivo)
+PATCH {{baseUrl}}/solicitudes/{{solicitudId}}/rechazar
+Content-Type: application/json
+
+{
+  "motivo": "La propuesta no se encuentra suficientemente alineada con mis líneas de investigación actuales."
+}
+
+### Cargar plantilla de entregables para el trabajo
+POST {{baseUrl}}/trabajos/{{trabajoId}}/entregables/plantilla
+
+### Agregar entregable manual
+POST {{baseUrl}}/trabajos/{{trabajoId}}/entregables
+Content-Type: application/json
+
+{
+  "nombre": "Validación del modelo",
+  "descripcion": "Evaluación de resultados y comparación de métricas del modelo propuesto.",
+  "fechaLimite": "2026-12-10",
+  "peso": 10,
+  "obligatorio": true
+}
+
+### Actualizar entregable (reemplazar id)
+PUT {{baseUrl}}/entregables/{{entregableId}}
+Content-Type: application/json
+
+{
+  "nombre": "Validación final del modelo",
+  "descripcion": "Evaluación final de resultados y comparación de métricas.",
+  "fechaLimite": "2026-12-12",
+  "peso": 10,
+  "obligatorio": true
+}
+
+### Eliminar entregable (solo si no tiene avances)
+DELETE {{baseUrl}}/entregables/{{entregableId}}
+
+### Aprobar avance
+PATCH {{baseUrl}}/avances/{{avanceId}}/revision
+Content-Type: application/json
+
+{
+  "decision": "aprobado",
+  "comentario": "El avance cumple con los criterios establecidos."
+}
+
+### Observar avance (comentario mínimo de 30 caracteres)
+PATCH {{baseUrl}}/avances/{{avanceId}}/revision
+Content-Type: application/json
+
+{
+  "decision": "observado",
+  "comentario": "Es necesario ampliar la justificación metodológica y precisar las fuentes de información utilizadas."
+}
+
+### Comentar un avance
+POST {{baseUrl}}/avances/{{avanceId}}/comentarios
+Content-Type: application/json
+
+{
+  "texto": "Revisaré la nueva versión cuando esté disponible."
+}
+
+### Terminar asesoría
+POST {{baseUrl}}/trabajos/{{trabajoId}}/terminar-asesoria
+Content-Type: application/json
+
+{
+  "motivo": "La asesoría concluye por acuerdo entre las partes debido a un cambio en las condiciones del proyecto."
+}
+
+### Cerrar sesión
+POST {{baseUrl}}/auth/logout

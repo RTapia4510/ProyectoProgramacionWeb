@@ -4,11 +4,11 @@ import sequelize from '../config/database.js';
 // Tabla intermedia: miembros del jurado de cada sustentación.
 const SustentacionJurado = sequelize.define('SustentacionJurado', {
   sustentacionId: { 
-    type: DataTypes.STRING, 
+    type: DataTypes.INTEGER, 
     primaryKey: true 
   },
   usuarioId: {
-     type: DataTypes.STRING, 
+     type: DataTypes.INTEGER, 
      primaryKey: true 
     },
 }, {

@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import sequelize from '../config/database.js';
-import { Usuario } from '../models/relaciones.js';
+import { Usuario, Estudiante } from '../models/relaciones.js';
 import RepositoryBase from './RepositoryBase.js';
 
 const repository = new RepositoryBase(Usuario);
@@ -31,14 +31,14 @@ repository.findByEmail = async (email) => {
 
 repository.findByCodigo = async (codigo) => {
   try {
-    return await Usuario.findOne({
-      where: { codigo: codigo }
+    return await Estudiante.findOne({
+      where: { codigo: String(codigo).trim() }
     });
   } catch (error) {
     console.log(error);
     return null;
   }
-}
+};
 
 repository.findByIds = async (ids) => {
   try {
@@ -64,27 +64,60 @@ repository.findAsesoresActivos = async () => {
   }
 }
 
-// Estudiantes activos cuyo nombre, apellido o código contiene el texto (excluye los ids indicados).
+// Estudiantes activos cuyo nombre, apellido o código contiene el texto.
 repository.searchEstudiantes = async (texto, excluirIds = []) => {
   try {
     const patron = `%${escaparLike(texto)}%`;
-    return await Usuario.findAll({
+
+    const usuarios = await Usuario.findAll({
+      attributes: ['id', 'nombres', 'apellidos'],
       where: {
         rol: 'estudiante',
         estado: 'activo',
-        id: { [Op.notIn]: excluirIds.length ? excluirIds : ['__ninguno__'] },
+        id: {
+          [Op.notIn]: excluirIds.length ? excluirIds : ['__ninguno__']
+        },
         [Op.or]: [
-          sequelize.where(sequelize.fn('concat', sequelize.col('nombres'), ' ', sequelize.col('apellidos')), { [Op.iLike]: patron }),
-          { codigo: { [Op.iLike]: patron } }
+          sequelize.where(
+            sequelize.fn(
+              'concat',
+              sequelize.col('Usuario.nombres'),
+              ' ',
+              sequelize.col('Usuario.apellidos')
+            ),
+            { [Op.iLike]: patron }
+          ),
+          { '$estudiante.codigo$': { [Op.iLike]: patron } }
         ]
       },
+      include: [{
+        model: Estudiante,
+        as: 'estudiante',
+        attributes: ['codigo', 'carrera', 'ciclo'],
+        required: true
+      }],
       order: [['apellidos', 'ASC']],
       limit: 20
     });
+
+    // Mantiene la estructura que espera usuario.service.js.
+    return usuarios.map((usuario) => {
+      const u = usuario.get({ plain: true });
+
+      return {
+        id: u.id,
+        nombres: u.nombres,
+        apellidos: u.apellidos,
+        codigo: u.estudiante.codigo,
+        carrera: u.estudiante.carrera,
+        ciclo: u.estudiante.ciclo
+      };
+    });
+
   } catch (error) {
     console.log(error);
     return null;
   }
-}
+};
 
 export default repository;

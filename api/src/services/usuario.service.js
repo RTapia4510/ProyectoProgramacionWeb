@@ -1,4 +1,5 @@
 // Perfil de la cuenta propia y búsqueda de estudiantes para armar el equipo.
+import { sequelize, Estudiante, Asesor } from '../models/relaciones.js';
 import usuarioRepo from '../repositories/usuario.repository.js';
 import trabajoRepo from '../repositories/trabajo.repository.js';
 import { cupoDeAsesor } from './cupo.service.js';
@@ -18,25 +19,113 @@ export const vistaPropia = async (u) => {
 
 export async function actualizarPerfil(usuario, datos) {
   const errores = {};
-  const cambios = {};
-  if (datos.nombres !== undefined) { if (!texto(datos.nombres)) errores.nombres = 'Campo obligatorio'; else cambios.nombres = texto(datos.nombres); }
-  if (datos.apellidos !== undefined) { if (!texto(datos.apellidos)) errores.apellidos = 'Campo obligatorio'; else cambios.apellidos = texto(datos.apellidos); }
-  if (datos.telefono !== undefined) { if (datos.telefono && !/^[\d\s+]{7,15}$/.test(datos.telefono)) errores.telefono = 'Teléfono no válido'; else cambios.telefono = datos.telefono || ''; }
-  if (datos.notif !== undefined && typeof datos.notif === 'object') cambios.notif = datos.notif;
-  if (usuario.rol === 'estudiante') {
-    if (datos.carrera !== undefined) { if (!CARRERAS.includes(datos.carrera)) errores.carrera = 'Carrera no válida'; else cambios.carrera = datos.carrera; }
-    if (datos.ciclo !== undefined) { if (!CICLOS.includes(datos.ciclo)) errores.ciclo = 'Ciclo no válido'; else cambios.ciclo = datos.ciclo; }
+  const cambiosUsuario = {};
+  const cambiosRol = {};
+
+  // Datos comunes a todos los roles.
+  if (datos.nombres !== undefined) {
+    if (!texto(datos.nombres)) {
+      errores.nombres = 'Campo obligatorio';
+    } else {
+      cambiosUsuario.nombres = texto(datos.nombres);
+    }
   }
+
+  if (datos.apellidos !== undefined) {
+    if (!texto(datos.apellidos)) {
+      errores.apellidos = 'Campo obligatorio';
+    } else {
+      cambiosUsuario.apellidos = texto(datos.apellidos);
+    }
+  }
+
+  if (datos.notif !== undefined) {
+    if (datos.notif && typeof datos.notif === 'object' && !Array.isArray(datos.notif)) {
+      cambiosUsuario.notif = datos.notif;
+    } else {
+      errores.notif = 'Configuración de notificaciones no válida';
+    }
+  }
+
+  // Datos específicos del estudiante.
+  if (usuario.rol === 'estudiante') {
+    if (datos.carrera !== undefined) {
+      if (!CARRERAS.includes(datos.carrera)) {
+        errores.carrera = 'Carrera no válida';
+      } else {
+        cambiosRol.carrera = datos.carrera;
+      }
+    }
+
+    if (datos.ciclo !== undefined) {
+      if (!CICLOS.includes(datos.ciclo)) {
+        errores.ciclo = 'Ciclo no válido';
+      } else {
+        cambiosRol.ciclo = datos.ciclo;
+      }
+    }
+  }
+
+  // Datos específicos del asesor.
   if (usuario.rol === 'asesor') {
     if (datos.grado !== undefined) {
-      if (!GRADOS.includes(datos.grado)) errores.grado = 'Grado no válido';
-      else { cambios.grado = datos.grado; if (datos.grado !== usuario.grado) cambios.titulo = TITULOS[datos.grado]; }
+      if (!GRADOS.includes(datos.grado)) {
+        errores.grado = 'Grado no válido';
+      } else {
+        cambiosRol.grado = datos.grado;
+        cambiosRol.titulo = TITULOS[datos.grado];
+      }
     }
-    if (datos.departamento !== undefined) { if (!DEPARTAMENTOS.includes(datos.departamento)) errores.departamento = 'Departamento no válido'; else cambios.departamento = datos.departamento; }
+
+    if (datos.departamento !== undefined) {
+      if (!DEPARTAMENTOS.includes(datos.departamento)) {
+        errores.departamento = 'Departamento no válido';
+      } else {
+        cambiosRol.departamento = datos.departamento;
+      }
+    }
   }
+
   exigir(errores);
-  const actualizado = await actualizarYObtener(usuarioRepo, usuario.id, cambios);
-  return { user: await vistaPropia(actualizado) };
+
+  // Actualiza Usuario y su tabla secundaria en una sola transacción.
+  const actualizado = await sequelize.transaction(async (transaction) => {
+    if (Object.keys(cambiosUsuario).length) {
+      await usuario.update(cambiosUsuario, { transaction });
+    }
+
+    if (usuario.rol === 'estudiante' && Object.keys(cambiosRol).length) {
+      const estudiante = await Estudiante.findOne({
+        where: { idUsuario: usuario.id },
+        transaction
+      });
+
+      if (!estudiante) {
+        throw solicitudInvalida('No encontramos el registro del estudiante.');
+      }
+
+      await estudiante.update(cambiosRol, { transaction });
+    }
+
+    if (usuario.rol === 'asesor' && Object.keys(cambiosRol).length) {
+      const asesor = await Asesor.findOne({
+        where: { idUsuario: usuario.id },
+        transaction
+      });
+
+      if (!asesor) {
+        throw solicitudInvalida('No encontramos el registro del asesor.');
+      }
+
+      await asesor.update(cambiosRol, { transaction });
+    }
+
+    return usuario;
+  });
+
+  return {
+    user: await vistaPropia(actualizado)
+  };
 }
 
 export async function cambiarPassword(usuario, { actual, nueva }) {

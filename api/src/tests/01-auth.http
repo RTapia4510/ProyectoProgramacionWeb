@@ -1,0 +1,102 @@
+@baseUrl = http://localhost:3005/api
+
+### Estado de la API
+GET {{baseUrl}}/health
+
+### Snapshot público o privado según la sesión
+GET {{baseUrl}}/snapshot
+
+### Iniciar sesión como estudiante de prueba (semilla: Demo1234)
+# REST Client conserva la cookie sid recibida y la envía en las siguientes peticiones.
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "rquispe@aloe.ulima.edu.pe",
+  "password": "Demo1234"
+}
+
+### Consultar la sesión actual
+GET {{baseUrl}}/auth/me
+
+### Consultar snapshot autenticado
+GET {{baseUrl}}/snapshot
+
+### Cerrar sesión
+POST {{baseUrl}}/auth/logout
+
+### Verificar que la sesión ya no existe (debe responder 401)
+GET {{baseUrl}}/auth/me
+
+### Iniciar sesión como asesor de prueba (semilla: Demo1234)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "mquispe@ulima.edu.pe",
+  "password": "Demo1234"
+}
+
+### Iniciar sesión como coordinador de prueba (semilla: Demo1234)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "cvelasquez@ulima.edu.pe",
+  "password": "Demo1234"
+}
+
+### Registrar estudiante (correo institucional y código únicos)
+POST {{baseUrl}}/auth/registro/estudiante
+Content-Type: application/json
+
+{
+  "nombres": "Carlos",
+  "apellidos": "Prueba Rest",
+  "email": "cprueba.rest@aloe.ulima.edu.pe",
+  "password": "Prueba123",
+  "carrera": "Ingeniería de Sistemas",
+  "ciclo": "Décimo",
+  "codigo": "20999991"
+}
+
+### Registrar asesor (queda pendiente de validación)
+POST {{baseUrl}}/auth/registro/asesor
+Content-Type: application/json
+
+{
+  "nombres": "Andrea",
+  "apellidos": "Asesora Prueba",
+  "email": "aprueba.rest@ulima.edu.pe",
+  "password": "Prueba123",
+  "grado": "Magíster",
+  "departamento": "Ingeniería de Sistemas"
+}
+
+### Solicitar recuperación de contraseña
+POST {{baseUrl}}/auth/recuperacion/solicitar
+Content-Type: application/json
+
+{
+  "email": "rquispe@aloe.ulima.edu.pe"
+}
+
+### Restablecer contraseña (reemplazar token por tokenDemo de la respuesta anterior)
+POST {{baseUrl}}/auth/recuperacion/restablecer
+Content-Type: application/json
+
+{
+  "token": "REEMPLAZAR_TOKEN_DEMO",
+  "password": "NuevaClave123"
+}
+
+### Consultar invitación de coordinador (reemplazar token)
+GET {{baseUrl}}/auth/invitaciones/REEMPLAZAR_TOKEN
+
+### Aceptar invitación de coordinador (reemplazar token)
+POST {{baseUrl}}/auth/registro/coordinador/REEMPLAZAR_TOKEN
+Content-Type: application/json
+
+{
+  "password": "NuevaClave123"
+}

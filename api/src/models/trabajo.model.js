@@ -67,4 +67,8 @@ const Trabajo = sequelize.define('Trabajo', {
   ]
 })
 
+Trabajo.prototype.idsIntegrantes = function () {
+  return (this.integrantes || []).map((integrante) => integrante.id);
+};
+
 export default Trabajo;

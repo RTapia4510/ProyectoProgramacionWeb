@@ -3,6 +3,7 @@ import { api } from './cliente.jsx';
 
 export const authApi = {
   login: (datos) => api.post('/auth/login', datos),
+  logout: () => api.post('/auth/logout'),
   yo: () => api.get('/auth/me'),
   registrarEstudiante: (datos) => api.post('/auth/registro/estudiante', datos),
   registrarAsesor: (datos) => api.post('/auth/registro/asesor', datos),

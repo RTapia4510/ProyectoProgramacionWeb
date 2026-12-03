@@ -1,0 +1,116 @@
+@baseUrl = http://localhost:3005/api
+@trabajoId = REEMPLAZAR_ID_TRABAJO
+@entregableId = REEMPLAZAR_ID_ENTREGABLE
+@avanceId = REEMPLAZAR_ID_AVANCE
+@usuarioId = REEMPLAZAR_ID_ESTUDIANTE
+
+### 1. Iniciar sesión como estudiante de prueba (Si ejecutaste el cambio de contraseña en auth.http , usar la contraseña nueva)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "rquispe@aloe.ulima.edu.pe",
+  "password": "NuevaClave123"
+}
+
+### Consultar mi perfil
+GET {{baseUrl}}/auth/me
+
+### Actualizar mi perfil
+PATCH {{baseUrl}}/usuarios/me
+Content-Type: application/json
+
+{
+  "telefono": "987654321",
+  "ciclo": "Décimo"
+}
+
+### Cambiar mi contraseña
+PUT {{baseUrl}}/usuarios/me/password
+Content-Type: application/json
+
+{
+  "actual": "Demo1234",
+  "nueva": "NuevaClave123"
+}
+
+### Buscar estudiantes para conformar equipo
+GET {{baseUrl}}/usuarios/estudiantes/buscar?q=Andrea
+### Guardar borrador del trabajo
+PUT {{baseUrl}}/trabajos/borrador
+Content-Type: application/json
+
+{
+  "titulo": "Sistema de análisis de datos para la gestión universitaria",
+  "linea": "Ciencia de datos aplicada",
+  "resumen": "Borrador del resumen del trabajo de fin de carrera.",
+  "objetivos": "Analizar información académica para proponer mejoras en la gestión universitaria.",
+  "palabras": ["datos", "gestión", "universidad"]
+}
+
+### Crear trabajo (el resumen debe tener entre 300 y 1200 caracteres)
+POST {{baseUrl}}/trabajos
+Content-Type: application/json
+
+{
+  "titulo": "Sistema de análisis predictivo para mejorar la gestión universitaria",
+  "linea": "Ciencia de datos aplicada",
+  "resumen": "Este trabajo propone desarrollar un sistema de análisis predictivo para apoyar la gestión universitaria mediante el procesamiento de información académica. Se analizarán registros históricos de rendimiento, asistencia y avance curricular para identificar patrones relevantes. A partir de estos datos se evaluarán distintos modelos de clasificación y se comparará su desempeño mediante métricas apropiadas. La solución buscará proporcionar información útil para que las áreas responsables puedan identificar oportunamente situaciones que requieran seguimiento y plantear acciones de mejora basadas en evidencia.",
+  "objetivos": "Desarrollar y validar un modelo predictivo que permita identificar patrones académicos y apoyar la toma de decisiones en la gestión universitaria.",
+  "palabras": ["analítica", "predicción", "gestión universitaria"]
+}
+
+### Consultar un trabajo (reemplazar id)
+GET {{baseUrl}}/trabajos/{{trabajoId}}
+
+### Solicitar asesoría (mensaje de 20 a 600 caracteres)
+POST {{baseUrl}}/solicitudes
+Content-Type: application/json
+
+{
+  "trabajoId": "{{trabajoId}}",
+  "asesorId": 1,
+  "mensaje": "Solicito su asesoría porque su experiencia en ciencia de datos aplicada se relaciona directamente con la línea de investigación de nuestro trabajo."
+}
+
+### Retirar solicitud pendiente (reemplazar id de solicitud)
+PATCH {{baseUrl}}/solicitudes/REEMPLAZAR_ID_SOLICITUD/retirar
+
+### Agregar integrante (reemplazar usuarioId)
+POST {{baseUrl}}/trabajos/{{trabajoId}}/integrantes
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuarioId}}"
+}
+
+### Cambiar responsable (debe ser integrante del equipo)
+PATCH {{baseUrl}}/trabajos/{{trabajoId}}/responsable
+Content-Type: application/json
+
+{
+  "usuarioId": "{{usuarioId}}"
+}
+
+### Retirar integrante (reemplazar usuarioId)
+DELETE {{baseUrl}}/trabajos/{{trabajoId}}/integrantes/{{usuarioId}}
+
+### Registrar avance (enlace https y descripción de 20 a 600 caracteres)
+POST {{baseUrl}}/entregables/5/avances
+Content-Type: application/json
+
+{
+  "enlace": "https://drive.google.com/document/d/ejemplo",
+  "descripcion": "Se presenta la primera versión del documento con el planteamiento del problema, la justificación y los objetivos del trabajo."
+}
+
+### Comentar un avance
+POST {{baseUrl}}/avances/1/comentarios
+Content-Type: application/json
+
+{
+  "texto": "Gracias por las observaciones, revisaremos los puntos indicados."
+}
+
+### Cerrar sesión
+POST {{baseUrl}}/auth/logout

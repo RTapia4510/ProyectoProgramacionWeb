@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:3005/api
+
+### Directorio público de asesores
+GET {{baseUrl}}/asesores
+
+### Detalle público de asesor (reemplazar id)
+GET {{baseUrl}}/asesores/23
+
+### Snapshot público / privado según cookie de sesión
+GET {{baseUrl}}/snapshot
+
+### Consultar un trabajo (requiere sesión; reemplazar id por uno existente)
+GET {{baseUrl}}/trabajos/11
+
+### Consultar plan de entregables de un trabajo (requiere sesión)
+GET {{baseUrl}}/trabajos/11/entregables
+
+### Listar trabajos (solo coordinador/admin)
+GET {{baseUrl}}/trabajos
+
+### Listar sustentaciones (solo coordinador/admin)
+GET {{baseUrl}}/sustentaciones

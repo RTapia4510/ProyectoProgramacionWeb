@@ -88,4 +88,4 @@ Borrador.belongsTo(Usuario, { as: 'usuario', foreignKey: { name: 'usuarioId', al
 Usuario.hasOne(Borrador, { as: 'borrador', foreignKey: 'usuarioId' });
 
 
-export { sequelize, Usuario, Trabajo, TrabajoIntegrante, Solicitud, Entregable, Avance, Comentario, Sustentacion, SustentacionJurado, Invitacion, Borrador, RecuperacionClave }
+export { sequelize, Usuario, Estudiante, Asesor, Admin, Trabajo, TrabajoIntegrante, Solicitud, Entregable, Avance, Comentario, Sustentacion, SustentacionJurado, Invitacion, Borrador, RecuperacionClave }

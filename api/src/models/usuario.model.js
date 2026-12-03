@@ -31,6 +31,11 @@ const Usuario = sequelize.define('Usuario', {
     allowNull: false,
     unique: true
   },
+  telefono: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    defaultValue: ''
+  },
   password: {
     type: DataTypes.STRING,
     allowNull: false

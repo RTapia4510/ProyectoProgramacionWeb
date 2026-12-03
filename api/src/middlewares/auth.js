@@ -1,28 +1,52 @@
-// Autenticación por token Bearer y autorización por rol.
-import { verificarToken } from '../services/token.service.js';
 import usuarioRepo from '../repositories/usuario.repository.js';
 import { noAutenticado, prohibido } from '../utils/errores.js';
 
-// Sin Authorization: continúa como visitante. Con un token presente, debe ser válido (si no, 401) para adjuntar req.usuario.
+// Autenticación opcional: permite continuar como visitante
+// o identifica al usuario mediante la sesión.
 export const autenticarOpcional = async (req, _res, next) => {
   try {
-    const cab = req.headers.authorization || '';
-    if (cab.startsWith('Bearer ')) {
-      const payload = verificarToken(cab.slice(7));
-      const u = payload ? await usuarioRepo.findOne(payload.sub) : null;
-      if (!u || u.estado !== 'activo') return next(noAutenticado());
-      req.usuario = u;
+    const usuarioId = req.session?.usuarioId;
+
+    // No existe una sesión autenticada: continúa como visitante.
+    if (!usuarioId) {
+      req.usuario = null;
+      return next();
     }
+
+    // Recupera al usuario desde la base de datos.
+    const usuario = await usuarioRepo.findOne(usuarioId);
+
+    // La sesión ya no corresponde a un usuario activo.
+    if (!usuario || usuario.estado !== 'activo') {
+      req.usuario = null;
+      return next(noAutenticado());
+    }
+
+    req.usuario = usuario;
     return next();
-  } catch (e) { return next(e); }
+
+  } catch (error) {
+    return next(error);
+  }
 };
 
+// Autenticación obligatoria.
 export const autenticar = (req, res, next) =>
-  autenticarOpcional(req, res, (err) => {
-    if (err) return next(err);
+  autenticarOpcional(req, res, (error) => {
+    if (error) return next(error);
     if (!req.usuario) return next(noAutenticado());
     return next();
   });
 
-export const requerirRol = (...roles) => (req, _res, next) =>
-  (roles.includes(req.usuario.rol) ? next() : next(prohibido(`Esta acción es exclusiva del rol ${roles.join(' o ')}.`)));
+// Autorización según el rol del usuario autenticado.
+export const requerirRol = (...roles) => (req, _res, next) => {
+  if (!req.usuario) return next(noAutenticado());
+
+  if (!roles.includes(req.usuario.rol)) {
+    return next(
+      prohibido(`Esta acción es exclusiva del rol ${roles.join(' o ')}.`)
+    );
+  }
+
+  return next();
+};

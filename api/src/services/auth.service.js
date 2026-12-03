@@ -1,9 +1,9 @@
 // Registro, inicio de sesión y recuperación de contraseña.
+import { sequelize, Usuario, Estudiante, Asesor, Admin, Invitacion } from '../models/relaciones.js';
 import usuarioRepo from '../repositories/usuario.repository.js';
 import invitacionRepo from '../repositories/invitacion.repository.js';
 import recuperacionRepo from '../repositories/recuperacion.repository.js';
 import { verificarPassword } from './password.service.js';
-import { firmarToken } from './token.service.js';
 import { vistaPropia } from './usuario.service.js';
 import { actualizarYObtener, requerir } from '../utils/baseDatos.js';
 import { CARRERAS, CICLOS, DEPARTAMENTOS, GRADOS, LIMITES, TITULOS } from '../config/catalogos.js';
@@ -16,21 +16,49 @@ const intentos = new Map();
 
 export async function iniciarSesion({ email, password }) {
   const correo = texto(email).toLowerCase();
+
   let registro = intentos.get(correo) || { n: 0, hasta: 0 };
-  if (registro.hasta && registro.hasta <= Date.now()) registro = { n: 0, hasta: 0 };
-  if (registro.hasta > Date.now()) throw demasiadosIntentos(`Cuenta bloqueada temporalmente por ${LIMITES.bloqueoLoginMinutos} minutos. Intenta más tarde.`, { bloqueada: true, intentosRestantes: 0 });
+
+  if (registro.hasta && registro.hasta <= Date.now()) {
+    registro = { n: 0, hasta: 0 };
+  }
+
+  if (registro.hasta > Date.now()) {
+    throw demasiadosIntentos(
+      `Cuenta bloqueada temporalmente por ${LIMITES.bloqueoLoginMinutos} minutos. Intenta más tarde.`,
+      { bloqueada: true, intentosRestantes: 0 }
+    );
+  }
 
   const u = await usuarioRepo.findByEmail(correo);
+
   if (!u || !verificarPassword(password, u.password)) {
     registro.n += 1;
-    if (registro.n >= LIMITES.intentosLogin) registro.hasta = Date.now() + LIMITES.bloqueoLoginMinutos * 60000;
+
+    if (registro.n >= LIMITES.intentosLogin) {
+      registro.hasta = Date.now() + LIMITES.bloqueoLoginMinutos * 60000;
+    }
+
     intentos.set(correo, registro);
-    throw noAutenticado('credenciales', { intentosRestantes: Math.max(0, LIMITES.intentosLogin - registro.n) });
+
+    throw noAutenticado('credenciales', {
+      intentosRestantes: Math.max(0, LIMITES.intentosLogin - registro.n)
+    });
   }
+
   intentos.delete(correo);
-  if (u.estado === 'por_validar') throw prohibido('Tu cuenta está pendiente de validación por la coordinación.');
-  if (u.estado === 'bloqueado') throw prohibido(`Tu cuenta está bloqueada. Motivo: ${u.motivoBloqueo || 'no indicado'}.`);
-  return { token: firmarToken({ sub: u.id, rol: u.rol }), user: await vistaPropia(u) };
+
+  if (u.estado === 'por_validar') {
+    throw prohibido('Tu cuenta está pendiente de validación por la coordinación.');
+  }
+
+  if (u.estado === 'bloqueado') {
+    throw prohibido(`Tu cuenta está bloqueada. Motivo: ${u.motivoBloqueo || 'no indicado'}.`);
+  }
+
+  return {
+    user: await vistaPropia(u)
+  };
 }
 
 const validarCredenciales = (f, dominio, etiquetaDominio, errores) => {
@@ -42,40 +70,115 @@ const validarCredenciales = (f, dominio, etiquetaDominio, errores) => {
 
 export async function registrarEstudiante(f) {
   const errores = {};
-  validarCredenciales(f, /^[^\s@]+@aloe\.ulima\.edu\.pe$/i, '@aloe.ulima.edu.pe', errores);
-  if (!CARRERAS.includes(f.carrera)) errores.carrera = 'Selecciona tu carrera';
-  if (!CICLOS.includes(f.ciclo)) errores.ciclo = 'Selecciona tu ciclo';
-  if (!/^\d{8}$/.test(texto(f.codigo))) errores.codigo = 'El código tiene 8 dígitos';
+
+  validarCredenciales(
+    f,
+    /^[^\s@]+@aloe\.ulima\.edu\.pe$/i,
+    '@aloe.ulima.edu.pe',
+    errores
+  );
+  if (!CARRERAS.includes(f.carrera)) {
+    errores.carrera = 'Selecciona tu carrera';
+  }
+  if (!CICLOS.includes(f.ciclo)) {
+    errores.ciclo = 'Selecciona tu ciclo';
+  }
+  if (!/^\d{8}$/.test(texto(f.codigo))) {
+    errores.codigo = 'El código tiene 8 dígitos';
+  }
+
   exigir(errores, 'No pudimos crear la cuenta: corrige los campos marcados.');
 
   const email = texto(f.email).toLowerCase();
-  if (await usuarioRepo.findByEmail(email)) errores.email = 'Este correo ya está registrado.';
-  if (await usuarioRepo.findByCodigo(texto(f.codigo))) errores.codigo = 'Este código de alumno ya está registrado.';
-  if (Object.keys(errores).length) throw conflicto('Datos duplicados', { errors: errores });
+  const codigo = texto(f.codigo);
 
-  const u = requerir(await usuarioRepo.create({
-    rol: 'estudiante', estado: 'activo', nombres: texto(f.nombres), apellidos: texto(f.apellidos), email, password: texto(f.password),
-    carrera: f.carrera, ciclo: f.ciclo, codigo: texto(f.codigo), telefono: '',
-  }));
-  return { usuarioId: u.id };
+  if (await usuarioRepo.findByEmail(email)) {
+    errores.email = 'Este correo ya está registrado.';
+  }
+
+  if (await Estudiante.findOne({ where: { codigo } })) {
+    errores.codigo = 'Este código de alumno ya está registrado.';
+  }
+
+  if (Object.keys(errores).length) {
+    throw conflicto('Datos duplicados', { errors: errores });
+  }
+
+  const usuarioId = await sequelize.transaction(async (transaction) => {
+    const usuario = await Usuario.create({
+      rol: 'estudiante',
+      estado: 'activo',
+      nombres: texto(f.nombres),
+      apellidos: texto(f.apellidos),
+      email,
+      password: texto(f.password)
+    }, { transaction });
+
+    await Estudiante.create({
+      idUsuario: usuario.id,
+      codigo,
+      carrera: f.carrera,
+      ciclo: f.ciclo
+    }, { transaction });
+
+    return usuario.id;
+  });
+
+  return { usuarioId };
 }
 
 export async function registrarAsesor(f) {
   const errores = {};
-  validarCredenciales(f, /^[^\s@]+@ulima\.edu\.pe$/i, '@ulima.edu.pe', errores);
-  if (!GRADOS.includes(f.grado)) errores.grado = 'Selecciona el grado';
-  if (!DEPARTAMENTOS.includes(f.departamento)) errores.departamento = 'Selecciona el departamento';
+
+  validarCredenciales(
+    f,
+    /^[^\s@]+@ulima\.edu\.pe$/i,
+    '@ulima.edu.pe',
+    errores
+  );
+
+  if (!GRADOS.includes(f.grado)) {
+    errores.grado = 'Selecciona el grado';
+  }
+
+  if (!DEPARTAMENTOS.includes(f.departamento)) {
+    errores.departamento = 'Selecciona el departamento';
+  }
+
   exigir(errores, 'No pudimos crear la cuenta: corrige los campos marcados.');
 
   const email = texto(f.email).toLowerCase();
-  if (await usuarioRepo.findByEmail(email)) throw conflicto('Datos duplicados', { errors: { email: 'Este correo ya está registrado.' } });
 
-  // La cuenta queda «por validar» hasta que la coordinación la apruebe y asigne el cupo.
-  const u = await usuarioRepo.create({
-    rol: 'asesor', estado: 'por_validar', nombres: texto(f.nombres), apellidos: texto(f.apellidos), email, password: texto(f.password),
-    grado: f.grado, titulo: TITULOS[f.grado], departamento: f.departamento, lineas: [], cupoMax: 0, solicitadoEl: hoy(),
+  if (await usuarioRepo.findByEmail(email)) {
+    throw conflicto('Datos duplicados', {
+      errors: { email: 'Este correo ya está registrado.' }
+    });
+  }
+
+  const usuarioId = await sequelize.transaction(async (transaction) => {
+    const usuario = await Usuario.create({
+      rol: 'asesor',
+      estado: 'por_validar',
+      nombres: texto(f.nombres),
+      apellidos: texto(f.apellidos),
+      email,
+      password: texto(f.password)
+    }, { transaction });
+
+    await Asesor.create({
+      idUsuario: usuario.id,
+      grado: f.grado,
+      titulo: TITULOS[f.grado],
+      departamento: f.departamento,
+      lineas: [],
+      cupoMax: 0,
+      solicitadoEl: hoy()
+    }, { transaction });
+
+    return usuario.id;
   });
-  return { usuarioId: u.id };
+
+  return { usuarioId };
 }
 
 // Recuperación: genera un token de un solo uso (60 min). Siempre responde igual para no revelar si el correo existe.
@@ -106,13 +209,47 @@ export async function consultarInvitacion(token) {
 
 export async function registrarCoordinador(token, { password }) {
   const i = await invitacionRepo.findPendienteByToken(token);
-  if (!i) throw noEncontrado('La invitación no es válida o ya fue usada.');
-  if (!passwordValida(password)) throw solicitudInvalida('La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.');
-  if (await usuarioRepo.findByEmail(i.email)) throw conflicto('Este correo ya tiene una cuenta.');
-  requerir(await usuarioRepo.create({
-    rol: 'admin', estado: 'activo', nombres: i.nombres, apellidos: i.apellidos, email: i.email, password: texto(password),
-    departamento: 'Coordinación TFC', telefono: '',
-  }));
-  requerir(await invitacionRepo.update({ estado: 'aceptada' }, i.id));
+
+  if (!i) {
+    throw noEncontrado('La invitación no es válida o ya fue usada.');
+  }
+
+  if (!passwordValida(password)) {
+    throw solicitudInvalida(
+      'La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.'
+    );
+  }
+
+  if (await usuarioRepo.findByEmail(i.email)) {
+    throw conflicto('Este correo ya tiene una cuenta.');
+  }
+
+  await sequelize.transaction(async (transaction) => {
+    const usuario = await Usuario.create({
+      rol: 'admin',
+      estado: 'activo',
+      nombres: i.nombres,
+      apellidos: i.apellidos,
+      email: i.email,
+      password: texto(password)
+    }, { transaction });
+
+    await Admin.create({
+      idUsuario: usuario.id
+    }, { transaction });
+
+    const [actualizadas] = await Invitacion.update(
+      { estado: 'aceptada' },
+      {
+        where: { id: i.id },
+        transaction
+      }
+    );
+
+    if (actualizadas !== 1) {
+      throw solicitudInvalida('No se pudo completar la aceptación de la invitación.');
+    }
+  });
+
   return { email: i.email };
 }

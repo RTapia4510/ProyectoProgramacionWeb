@@ -47,4 +47,8 @@ const Sustentacion = sequelize.define('Sustentacion', {
   ]
 })
 
+Sustentacion.prototype.idsJurado = function () {
+  return (this.jurado || []).map((miembro) => miembro.id);
+};
+
 export default Sustentacion;

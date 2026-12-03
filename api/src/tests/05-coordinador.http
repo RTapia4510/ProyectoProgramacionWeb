@@ -1,0 +1,129 @@
+@baseUrl = http://localhost:3005/api
+@usuarioId = 20
+@asesorId = 31
+@sustentacionId = 1
+
+### Iniciar sesión como coordinadora de prueba
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "cvelasquez@ulima.edu.pe",
+  "password": "Demo1234"
+}
+
+### Consultar sesión
+GET {{baseUrl}}/auth/me
+
+### Listar trabajos
+GET {{baseUrl}}/trabajos
+
+### Listar sustentaciones
+GET {{baseUrl}}/sustentaciones
+
+### Validar cuenta de asesor pendiente
+POST {{baseUrl}}/admin/asesores/{{asesorId}}/validar
+Content-Type: application/json
+
+{
+  "cupoMax": 5
+}
+
+### Actualizar cupo de asesor
+PATCH {{baseUrl}}/admin/asesores/{{asesorId}}/cupo
+Content-Type: application/json
+
+{
+  "cupoMax": 6
+}
+
+### Bloquear usuario (motivo mínimo de 30 caracteres)
+POST {{baseUrl}}/admin/usuarios/{{usuarioId}}/bloquear
+Content-Type: application/json
+
+{
+  "motivo": "Bloqueo de prueba solicitado para verificar el funcionamiento del endpoint administrativo."
+}
+
+### Desbloquear usuario
+POST {{baseUrl}}/admin/usuarios/{{usuarioId}}/desbloquear
+
+### Invitar coordinador
+POST {{baseUrl}}/admin/invitaciones
+Content-Type: application/json
+
+{
+  "nombres": "María",
+  "apellidos": "Coordinadora Prueba",
+  "email": "mcoordinadora.prueba@ulima.edu.pe"
+}
+
+### Cancelar invitación (reemplazar id)
+DELETE {{baseUrl}}/admin/invitaciones/1
+
+### Programar sustentación (trabajo debe estar concluido)
+POST {{baseUrl}}/sustentaciones
+Content-Type: application/json
+
+{
+  "trabajoId": 2,
+  "fecha": "2026-12-10",
+  "hora": "10:00",
+  "sala": "A-402",
+  "modalidad": "Presencial"
+}
+
+### Reprogramar sustentación
+PUT {{baseUrl}}/sustentaciones/{{sustentacionId}}/reprogramar
+Content-Type: application/json
+
+{
+  "fecha": "2026-12-11",
+  "hora": "11:00",
+  "sala": "A-403",
+  "modalidad": "Híbrida"
+}
+
+### Fijar jurado (3 asesores activos, uno Doctor y presidente incluido)
+PUT {{baseUrl}}/sustentaciones/{{sustentacionId}}/jurado
+Content-Type: application/json
+
+{
+  "jurado": [1, 3, 5],
+  "presidenteId": 1
+}
+
+### Guardar borrador del acta
+PUT {{baseUrl}}/sustentaciones/{{sustentacionId}}/acta
+Content-Type: application/json
+
+{
+  "notas": {
+    "rigor": 16,
+    "resultados": 17,
+    "informe": 18,
+    "exposicion": 16
+  },
+  "resultado": "Aprobado con observaciones",
+  "observaciones": "Se recomienda ampliar la discusión de resultados.",
+  "borrador": true
+}
+
+### Registrar acta definitiva (requiere jurado completo)
+PUT {{baseUrl}}/sustentaciones/{{sustentacionId}}/acta
+Content-Type: application/json
+
+{
+  "notas": {
+    "rigor": 16,
+    "resultados": 17,
+    "informe": 18,
+    "exposicion": 16
+  },
+  "resultado": "Aprobado con observaciones",
+  "observaciones": "Se recomienda ampliar la discusión de resultados.",
+  "borrador": false
+}
+
+### Cerrar sesión
+POST {{baseUrl}}/auth/logout

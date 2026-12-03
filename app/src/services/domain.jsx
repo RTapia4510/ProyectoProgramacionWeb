@@ -32,7 +32,10 @@ export const trabajoActivo = (db, uidE) => {
   const mios = trabajosDe(db, uidE);
   return mios.find(esVigente) || [...mios].sort((a, b) => b.registrado.localeCompare(a.registrado))[0] || null;
 };
-export const entregablesDe = (db, tid) => db.entregables.filter((e) => e.trabajoId === tid).sort((a, b) => a.orden - b.orden);
+export const entregablesDe = (db, tid) =>
+  db.entregables
+    .filter((e) => e.trabajoId === tid)
+    .sort((a, b) => a.fechaLimite.localeCompare(b.fechaLimite) || a.orden - b.orden);
 export const avancesDe = (db, eid) => db.avances.filter((a) => a.entregableId === eid).sort((a, b) => a.version - b.version);
 export const aprobadoE = (db, e) => avancesDe(db, e.id).some((a) => a.estado === 'aprobado');
 export const sumaPesos = (db, tid, excluir) => entregablesDe(db, tid).filter((e) => e.id !== excluir).reduce((s, e) => s + e.peso, 0);

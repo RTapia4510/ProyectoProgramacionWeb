@@ -28,7 +28,7 @@ export default function PlanEditor() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const reset = () => { setF(VACIO); setEditId(null); setErr({}); };
 
-  const guardar = () => {
+  const guardar = async () => {
     const e = {};
     if (f.nombre.trim().length < 3) e.nombre = 'Escribe el nombre del entregable';
     if (f.descripcion.trim().length < 10) e.descripcion = 'Describe el entregable (mínimo 10 caracteres)';
@@ -39,7 +39,9 @@ export default function PlanEditor() {
     setErr(e);
     if (Object.keys(e).length) return;
     const datos = { nombre: f.nombre.trim(), descripcion: f.descripcion.trim(), fechaLimite: f.fechaLimite, peso, obligatorio: f.obligatorio };
-    const r = editId ? updateEntregable(editId, datos) : addEntregable(t.id, datos);
+   const r = editId
+  ? await updateEntregable(editId, datos)
+  : await addEntregable(t.id, datos);
     if (!r.ok) return notify('danger', 'No se puede guardar el entregable', r.error);
     notify('success', editId ? 'Entregable actualizado' : 'Entregable agregado', editId ? 'Si cambió la fecha límite, se notificó al equipo.' : `La suma de pesos del plan es ${total}.`);
     reset();

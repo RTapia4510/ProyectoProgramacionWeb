@@ -13,13 +13,13 @@ export function AvanceModal({ e, onClose }) {
   const [enlace, setEnlace] = useState('');
   const [desc, setDesc] = useState('');
   const [err, setErr] = useState({});
-  const enviar = () => {
+  const enviar = async () => {
     const er = {};
     if (!D.urlValida(enlace)) er.enlace = 'Ingresa un enlace válido que empiece con https://';
     if (desc.trim().length < 20) er.desc = `Describe lo entregado en al menos 20 caracteres · ${desc.trim().length} / 600`;
     setErr(er);
     if (Object.keys(er).length) return;
-    const r = addAvance(e.id, { enlace: enlace.trim(), descripcion: desc.trim() });
+   const r = await addAvance(e.id, { enlace: enlace.trim(), descripcion: desc.trim() });
     if (!r.ok) return notify('danger', 'No se pudo registrar el avance', r.error);
     notify(tarde ? 'warning' : 'success', tarde ? 'Avance registrado con retraso' : 'Avance registrado', `${e.nombre} · versión ${info.versiones + 1}. Se notificó a tu asesor.`);
     onClose();

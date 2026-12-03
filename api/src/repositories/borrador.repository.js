@@ -1,4 +1,4 @@
-import { Borrador } from '../models/index.js';
+import { Borrador } from '../models/relaciones.js';
 import RepositoryBase from './RepositoryBase.js';
 
 // La clave primaria del borrador es usuarioId (uno por estudiante), por eso se reemplazan las operaciones por id.

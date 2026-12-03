@@ -1,6 +1,6 @@
 import { Op, Sequelize } from 'sequelize';
 import sequelize from '../config/database.js';
-import { Sustentacion, SustentacionJurado, Usuario } from '../models/index.js';
+import { Sustentacion, SustentacionJurado, Usuario } from '../models/relaciones.js';
 import RepositoryBase from './RepositoryBase.js';
 
 const repository = new RepositoryBase(Sustentacion);
@@ -125,7 +125,7 @@ repository.updateJurado = async (id, usuariosIds, presidenteId) => {
 repository.countJuradoPorUsuario = async () => {
   try {
     const filas = await SustentacionJurado.findAll({
-      attributes: ['usuarioId', [Sequelize.fn('count', Sequelize.col('sustentacion_id')), 'n']],
+      attributes: ['usuarioId', [Sequelize.fn('count', Sequelize.col('sustentacionId')), 'n']],
       group: ['usuarioId'],
       raw: true
     });

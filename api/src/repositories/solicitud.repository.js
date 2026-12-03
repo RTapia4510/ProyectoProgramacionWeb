@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import sequelize from '../config/database.js';
-import { Solicitud, Trabajo } from '../models/index.js';
+import { Solicitud, Trabajo } from '../models/relaciones.js';
 import RepositoryBase from './RepositoryBase.js';
 
 const repository = new RepositoryBase(Solicitud);

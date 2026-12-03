@@ -2,7 +2,7 @@
 import usuarioRepo from '../repositories/usuario.repository.js';
 import trabajoRepo from '../repositories/trabajo.repository.js';
 import { cupoDeAsesor } from './cupo.service.js';
-import { cifrarPassword, verificarPassword } from './password.service.js';
+import { verificarPassword } from './password.service.js';
 import { actualizarYObtener, requerir } from '../utils/baseDatos.js';
 import { usuarioCompleto } from './serializadores.service.js';
 import { CARRERAS, CICLOS, DEPARTAMENTOS, GRADOS, TITULOS } from '../config/catalogos.js';
@@ -40,9 +40,9 @@ export async function actualizarPerfil(usuario, datos) {
 }
 
 export async function cambiarPassword(usuario, { actual, nueva }) {
-  if (!verificarPassword(actual || '', usuario.passwordHash)) throw solicitudInvalida('La contraseña actual es incorrecta.');
+  if (!verificarPassword(actual || '', usuario.password)) throw solicitudInvalida('La contraseña actual es incorrecta.');
   if (!passwordValida(nueva)) throw solicitudInvalida('La nueva contraseña debe tener al menos 8 caracteres, una mayúscula y un número.');
-  requerir(await usuarioRepo.update({ passwordHash: cifrarPassword(nueva) }, usuario.id));
+  requerir(await usuarioRepo.update({ password: nueva }, usuario.id));
   return { mensaje: 'Contraseña actualizada.' };
 }
 

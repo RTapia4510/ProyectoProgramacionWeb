@@ -3,7 +3,7 @@ import pg from 'pg'
 
 const hostname = 'localhost'; //127.0.0.1
 const username = 'postgres';
-const password = '1234'; // pg4dm1n$
+const password = 'pg4dm1n$'; // pg4dm1n$
 const database = 'proyectos';
 const port = 5432;
 const dialect = 'postgres';

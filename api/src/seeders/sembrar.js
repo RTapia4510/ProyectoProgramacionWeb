@@ -1,6 +1,5 @@
 // Crea las tablas (si faltan) y carga los datos de ejemplo. Usado por migrate.js y por el reinicio de demostración.
-import { sequelize, Usuario, Trabajo, TrabajoIntegrante, Solicitud, Entregable, Avance, Comentario, Sustentacion, SustentacionJurado, Invitacion } from '../models/index.js';
-import { cifrarPassword } from '../services/password.service.js';
+import { sequelize, Usuario, Trabajo, TrabajoIntegrante, Solicitud, Entregable, Avance, Comentario, Sustentacion, SustentacionJurado, Invitacion } from '../models/relaciones.js';
 import { crearDatosEjemplo } from './seedData.js';
 
 export async function sembrar({ reset = false } = {}) {
@@ -10,7 +9,7 @@ export async function sembrar({ reset = false } = {}) {
   const datos = crearDatosEjemplo();
   await sequelize.transaction(async (transaction) => {
     const opc = { transaction };
-    await Usuario.bulkCreate(datos.usuarios.map(({ password, ...u }) => ({ ...u, email: u.email.toLowerCase(), passwordHash: cifrarPassword(password) })), opc);
+    await Usuario.bulkCreate(datos.usuarios.map(({ password, ...u }) => ({ ...u, email: u.email.toLowerCase(), password: text(password) })), opc);
     await Trabajo.bulkCreate(datos.trabajos.map(({ integrantes, ...t }) => t), opc);
     await TrabajoIntegrante.bulkCreate(datos.trabajos.flatMap((t) => t.integrantes.map((usuarioId) => ({ trabajoId: t.id, usuarioId }))), opc);
     await Solicitud.bulkCreate(datos.solicitudes, opc);

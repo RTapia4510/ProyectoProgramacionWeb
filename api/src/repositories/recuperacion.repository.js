@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { RecuperacionClave } from '../models/index.js';
+import { RecuperacionClave } from '../models/relaciones.js';
 import RepositoryBase from './RepositoryBase.js';
 
 const repository = new RepositoryBase(RecuperacionClave);

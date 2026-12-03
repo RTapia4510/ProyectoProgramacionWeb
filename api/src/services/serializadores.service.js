@@ -1,10 +1,9 @@
 // Convierte lo que devuelven los repositorios (instancias de Sequelize) en el JSON que consume el frontend.
-// Nunca expone passwordHash.
 const fila = (x) => (x && typeof x.toJSON === 'function' ? x.toJSON() : x);
 const porCreacion = (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
 
 export const usuarioCompleto = (u) => {
-  const { passwordHash, createdAt, updatedAt, ...resto } = fila(u); // eslint-disable-line no-unused-vars
+  const { password, createdAt, updatedAt, ...resto } = fila(u); // eslint-disable-line no-unused-vars
   return resto;
 };
 

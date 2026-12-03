@@ -1,9 +1,8 @@
 // Registro, inicio de sesión y recuperación de contraseña.
-import { randomBytes } from 'node:crypto';
 import usuarioRepo from '../repositories/usuario.repository.js';
 import invitacionRepo from '../repositories/invitacion.repository.js';
 import recuperacionRepo from '../repositories/recuperacion.repository.js';
-import { cifrarPassword, verificarPassword } from './password.service.js';
+import { verificarPassword } from './password.service.js';
 import { firmarToken } from './token.service.js';
 import { vistaPropia } from './usuario.service.js';
 import { actualizarYObtener, requerir } from '../utils/baseDatos.js';
@@ -22,7 +21,7 @@ export async function iniciarSesion({ email, password }) {
   if (registro.hasta > Date.now()) throw demasiadosIntentos(`Cuenta bloqueada temporalmente por ${LIMITES.bloqueoLoginMinutos} minutos. Intenta más tarde.`, { bloqueada: true, intentosRestantes: 0 });
 
   const u = await usuarioRepo.findByEmail(correo);
-  if (!u || !verificarPassword(password, u.passwordHash)) {
+  if (!u || !verificarPassword(password, u.password)) {
     registro.n += 1;
     if (registro.n >= LIMITES.intentosLogin) registro.hasta = Date.now() + LIMITES.bloqueoLoginMinutos * 60000;
     intentos.set(correo, registro);
@@ -55,7 +54,7 @@ export async function registrarEstudiante(f) {
   if (Object.keys(errores).length) throw conflicto('Datos duplicados', { errors: errores });
 
   const u = requerir(await usuarioRepo.create({
-    rol: 'estudiante', estado: 'activo', nombres: texto(f.nombres), apellidos: texto(f.apellidos), email, passwordHash: cifrarPassword(f.password),
+    rol: 'estudiante', estado: 'activo', nombres: texto(f.nombres), apellidos: texto(f.apellidos), email, password: texto(f.password),
     carrera: f.carrera, ciclo: f.ciclo, codigo: texto(f.codigo), telefono: '',
   }));
   return { usuarioId: u.id };
@@ -73,7 +72,7 @@ export async function registrarAsesor(f) {
 
   // La cuenta queda «por validar» hasta que la coordinación la apruebe y asigne el cupo.
   const u = await usuarioRepo.create({
-    rol: 'asesor', estado: 'por_validar', nombres: texto(f.nombres), apellidos: texto(f.apellidos), email, passwordHash: cifrarPassword(f.password),
+    rol: 'asesor', estado: 'por_validar', nombres: texto(f.nombres), apellidos: texto(f.apellidos), email, password: texto(f.password),
     grado: f.grado, titulo: TITULOS[f.grado], departamento: f.departamento, lineas: [], cupoMax: 0, solicitadoEl: hoy(),
   });
   return { usuarioId: u.id };
@@ -84,7 +83,7 @@ export async function solicitarRecuperacion({ email }) {
   const u = await usuarioRepo.findByEmail(texto(email));
   const respuesta = { mensaje: 'Si el correo está registrado, enviaremos un enlace para crear una nueva contraseña.' };
   if (!u || u.estado === 'bloqueado') return respuesta;
-  const token = randomBytes(24).toString('hex');
+  const token = Array.from({ length: 48 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
   requerir(await recuperacionRepo.create({ token, usuarioId: u.id, expiraEn: new Date(Date.now() + LIMITES.recuperacionMinutos * 60000) }));
   if (process.env.NODE_ENV !== 'production') { console.log(`[recuperación] ${u.email}: token ${token}`); respuesta.tokenDemo = token; }
   return respuesta;
@@ -94,7 +93,7 @@ export async function restablecerPassword({ token, password }) {
   if (!passwordValida(password)) throw solicitudInvalida('La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.');
   const r = await recuperacionRepo.findVigente(texto(token));
   if (!r) throw solicitudInvalida('El enlace no es válido o ya venció.');
-  requerir(await usuarioRepo.update({ passwordHash: cifrarPassword(password) }, r.usuarioId));
+  requerir(await usuarioRepo.update({ password: texto(password) }, r.usuarioId));
   requerir(await recuperacionRepo.update({ usado: true }, r.id));
   return { mensaje: 'Contraseña actualizada.' };
 }
@@ -111,7 +110,7 @@ export async function registrarCoordinador(token, { password }) {
   if (!passwordValida(password)) throw solicitudInvalida('La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.');
   if (await usuarioRepo.findByEmail(i.email)) throw conflicto('Este correo ya tiene una cuenta.');
   requerir(await usuarioRepo.create({
-    rol: 'admin', estado: 'activo', nombres: i.nombres, apellidos: i.apellidos, email: i.email, passwordHash: cifrarPassword(password),
+    rol: 'admin', estado: 'activo', nombres: i.nombres, apellidos: i.apellidos, email: i.email, password: texto(password),
     departamento: 'Coordinación TFC', telefono: '',
   }));
   requerir(await invitacionRepo.update({ estado: 'aceptada' }, i.id));

@@ -38,7 +38,7 @@ const Entregable = sequelize.define('Entregable', {
   tableName: 'entregables',
   timestamps: true,
   indexes: [
-    { fields: ['trabajo_id', 'orden'] }
+    { fields: ['trabajoId', 'orden'] }
   ]
 })
 

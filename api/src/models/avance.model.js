@@ -37,7 +37,7 @@ const Avance = sequelize.define('Avance', {
   tableName: 'avances',
   timestamps: true,
   indexes: [
-    { unique: true, fields: ['entregable_id', 'version'] },
+    { unique: true, fields: ['entregableId', 'version'] },
     { fields: ['estado'] }
   ]
 })

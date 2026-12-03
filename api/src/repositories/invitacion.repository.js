@@ -1,4 +1,4 @@
-import { Invitacion } from '../models/index.js';
+import { Invitacion } from '../models/relaciones.js';
 import RepositoryBase from './RepositoryBase.js';
 
 const repository = new RepositoryBase(Invitacion);

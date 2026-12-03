@@ -1,6 +1,6 @@
 import { Op, Sequelize } from 'sequelize';
 import sequelize from '../config/database.js';
-import { Trabajo, TrabajoIntegrante, Usuario, Solicitud, Borrador } from '../models/index.js';
+import { Trabajo, TrabajoIntegrante, Usuario, Solicitud, Borrador } from '../models/relaciones.js';
 import RepositoryBase from './RepositoryBase.js';
 import { ESTADOS_VIGENTES } from '../config/catalogos.js';
 

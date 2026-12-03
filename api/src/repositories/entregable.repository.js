@@ -1,5 +1,5 @@
 import { Op } from 'sequelize';
-import { Entregable } from '../models/index.js';
+import { Entregable } from '../models/relaciones.js';
 import RepositoryBase from './RepositoryBase.js';
 
 const repository = new RepositoryBase(Entregable);

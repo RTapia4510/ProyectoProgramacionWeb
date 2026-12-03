@@ -1,7 +1,8 @@
-import Usuario from './usuario.js';
-import Admin from './admin.js';
-import Estudiante from './estudiante.js';
-import Asesor from './asesor.js';
+import sequelize from '../config/database.js';
+import Usuario from './usuario.model.js';
+import Admin from './admin.model.js';
+import Estudiante from './estudiante.model.js';
+import Asesor from './asesor.model.js';
 import Trabajo from './trabajo.model.js';
 import TrabajoIntegrante from './trabajoIntegrante.model.js';
 import Solicitud from './solicitud.model.js';
@@ -83,5 +84,8 @@ Sustentacion.belongsTo(Usuario, { as: 'presidente', foreignKey: { name: 'preside
 
 // Otros
 RecuperacionClave.belongsTo(Usuario, { as: 'usuario', foreignKey: { name: 'usuarioId', allowNull: false }, onDelete: 'CASCADE' });
+Borrador.belongsTo(Usuario, { as: 'usuario', foreignKey: { name: 'usuarioId', allowNull: false }, onDelete: 'CASCADE' });
+Usuario.hasOne(Borrador, { as: 'borrador', foreignKey: 'usuarioId' });
 
-export { Usuario, Trabajo, TrabajoIntegrante, Solicitud, Entregable, Avance, Comentario, Sustentacion, SustentacionJurado, Invitacion, Borrador, RecuperacionClave }
+
+export { sequelize, Usuario, Trabajo, TrabajoIntegrante, Solicitud, Entregable, Avance, Comentario, Sustentacion, SustentacionJurado, Invitacion, Borrador, RecuperacionClave }

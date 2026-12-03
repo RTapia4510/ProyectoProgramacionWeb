@@ -72,7 +72,7 @@ export default function PlanEditor() {
         <div className="col-lg-7">
           <div className="card-tfc">
             <div className="card-head"><h2 className="mb-0">Entregables del plan</h2><span className={`tag ${es.reduce((s, e) => s + e.peso, 0) === 100 ? 'st-ok' : 'st-warn'}`}>Suma {es.reduce((s, e) => s + e.peso, 0)} / 100</span></div>
-            {es.length === 0 ? <EmptyState icon="⋮" title="El plan está vacío" text="Agrega los entregables uno por uno o carga la plantilla del ciclo." action={<button className="btn btn-outline-primary" onClick={() => { const r = applyTemplate(t.id); notify(r.ok ? 'success' : 'danger', r.ok ? 'Plantilla cargada' : 'No se pudo cargar', r.ok ? 'Se agregaron los 5 entregables del ciclo.' : r.error); }}>Usar plantilla del ciclo</button>} /> : (
+            {es.length === 0 ? <EmptyState icon="⋮" title="El plan está vacío" text="Agrega los entregables uno por uno o carga la plantilla del ciclo." action={<button className="btn btn-outline-primary" onClick={async () => { const r = await applyTemplate(t.id); notify(r.ok ? 'success' : 'danger', r.ok ? 'Plantilla cargada' : 'No se pudo cargar', r.ok ? 'Se agregaron los 5 entregables del ciclo.' : r.error); }}>Usar plantilla del ciclo</button>} /> : (
               <div className="table-responsive"><table className="table table-tfc"><thead><tr><th>Entregable</th><th>Fecha límite</th><th>Peso</th><th className="text-end">Acción</th></tr></thead>
                 <tbody>{es.map((e) => { const i = D.infoEntregable(db, e, es); const bloq = i.estado === 'aprobado'; const tieneAv = i.versiones > 0; return (
                   <tr key={e.id} style={editId === e.id ? { background: 'var(--c-primary-soft)' } : null}>
@@ -80,7 +80,7 @@ export default function PlanEditor() {
                     <td className="text-end">{bloq ? <span className="text-muted2">Bloqueado</span> : <><button className="btn btn-link btn-sm" onClick={() => editar(e)}>Editar</button>{!tieneAv && <button className="btn btn-link btn-sm text-danger2" onClick={() => setDel(e)}>Eliminar</button>}</>}</td></tr>); })}</tbody></table></div>
             )}
             <div className="card-foot d-flex flex-wrap justify-content-between align-items-center gap-2"><span>Los entregables ya aprobados no pueden editarse ni eliminarse. Cambiar una fecha límite notifica al equipo.</span>
-              <span className="d-flex gap-2"><button className="btn btn-sm btn-outline-primary bg-white" onClick={() => { const r = applyTemplate(t.id); notify(r.ok ? 'success' : 'info', r.ok ? 'Plantilla cargada' : 'Plantilla no aplicada', r.ok ? 'Se agregaron los 5 entregables del ciclo.' : r.error); }}>Usar plantilla del ciclo</button><button className="btn btn-sm btn-primary" onClick={() => nav('/asesor/asesorados')}>Listo</button></span></div>
+              <span className="d-flex gap-2"><button className="btn btn-sm btn-outline-primary bg-white" onClick={async () => { const r = await applyTemplate(t.id); notify(r.ok ? 'success' : 'info', r.ok ? 'Plantilla cargada' : 'Plantilla no aplicada', r.ok ? 'Se agregaron los 5 entregables del ciclo.' : r.error); }}>Usar plantilla del ciclo</button><button className="btn btn-sm btn-primary" onClick={() => nav('/asesor/asesorados')}>Listo</button></span></div>
           </div>
         </div>
       </div>

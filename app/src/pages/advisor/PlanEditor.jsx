@@ -80,7 +80,16 @@ export default function PlanEditor() {
                     <td className="text-end">{bloq ? <span className="text-muted2">Bloqueado</span> : <><button className="btn btn-link btn-sm" onClick={() => editar(e)}>Editar</button>{!tieneAv && <button className="btn btn-link btn-sm text-danger2" onClick={() => setDel(e)}>Eliminar</button>}</>}</td></tr>); })}</tbody></table></div>
             )}
             <div className="card-foot d-flex flex-wrap justify-content-between align-items-center gap-2"><span>Los entregables ya aprobados no pueden editarse ni eliminarse. Cambiar una fecha límite notifica al equipo.</span>
-              <span className="d-flex gap-2"><button className="btn btn-sm btn-outline-primary bg-white" onClick={() => { const r = applyTemplate(t.id); notify(r.ok ? 'success' : 'info', r.ok ? 'Plantilla cargada' : 'Plantilla no aplicada', r.ok ? 'Se agregaron los 5 entregables del ciclo.' : r.error); }}>Usar plantilla del ciclo</button><button className="btn btn-sm btn-primary" onClick={() => nav('/asesor/asesorados')}>Listo</button></span></div>
+              <span className="d-flex gap-2"><button className="btn btn-sm btn-outline-primary bg-white" onClick={async () => { const r = await applyTemplate(t.id); notify(r.ok ? 'success' : 'info', r.ok ? 'Plantilla cargada' : 'Plantilla no aplicada', r.ok ? 'Se agregaron los 5 entregables del ciclo.' : r.error); }}>Usar plantilla del ciclo</button><button className="btn btn-sm btn-primary" onClick={() => {
+  const sumaActual = D.sumaPesos(db, t.id);
+  if (sumaActual !== 100) {
+    return notify('danger', 'Plan incompleto', 'Los pesos deben sumar exactamente 100.');
+  }
+  if (editId || f.nombre || f.descripcion || f.fechaLimite || f.peso) {
+    return notify('danger', 'Cambios pendientes', 'Guarda o cancela los cambios antes de finalizar.');
+  }
+  nav('/asesor/asesorados');
+}}>Listo</button></span></div>
           </div>
         </div>
       </div>

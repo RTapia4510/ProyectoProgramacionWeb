@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { homeDe } from '../../services/domain.jsx';
+import { homeDe } from '../../services/domain.js';
 import { Field, inv } from '../../components/ui.jsx';
 
 const DEMO = [

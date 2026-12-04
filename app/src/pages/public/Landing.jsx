@@ -1,9 +1,9 @@
 // HU-1 · Landing pública: proceso en 5 etapas, asesores con cupo y cronograma.
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { ETAPAS } from '../../data/seed.jsx';
-import * as D from '../../services/domain.jsx';
-import { fmt, HOY } from '../../services/dates.jsx';
+import { ETAPAS } from '../../data/seed.js';
+import * as D from '../../services/domain.js';
+import { fmt, HOY } from '../../services/dates.js';
 import { Avatar, LineTags } from '../../components/ui.jsx';
 
 export default function Landing() {

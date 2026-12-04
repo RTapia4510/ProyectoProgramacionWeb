@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { ETAPAS, SALA_LABEL, VENTANA_SUST } from '../../data/seed.jsx';
-import * as D from '../../services/domain.jsx';
-import { fmt } from '../../services/dates.jsx';
+import { ETAPAS, SALA_LABEL, VENTANA_SUST } from '../../data/seed.js';
+import * as D from '../../services/domain.js';
+import { fmt } from '../../services/dates.js';
 import { Avatar, ConfirmModal, EmptyState, Field, LineTags, Modal, Progress, Tag, inv } from '../../components/ui.jsx';
 
 const corto = (s) => fmt(s).slice(0, 5);

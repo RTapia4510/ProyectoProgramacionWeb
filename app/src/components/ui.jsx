@@ -1,7 +1,7 @@
 // Componentes compartidos: etiquetas, formularios, diálogos, estados vacíos, paginación.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { TAGS, ROLES } from '../services/domain.jsx';
+import { TAGS, ROLES } from '../services/domain.js';
 
 const palabras = (n = '') => n.split(' ').filter((w) => w && !w.endsWith('.'));
 // Inicial del primer nombre + inicial del primer apellido ("Rosa Elena Quispe Mendoza" → RQ).

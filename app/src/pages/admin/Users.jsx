@@ -1,8 +1,8 @@
 // HU-7 · Gestión de usuarios: filtros, bloqueo con motivo, validación de asesores e invitación de coordinadores.
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext.jsx';
-import * as D from '../../services/domain.jsx';
-import { fmt } from '../../services/dates.jsx';
+import * as D from '../../services/domain.js';
+import { fmt } from '../../services/dates.js';
 import { ConfirmModal, EmptyState, Field, Modal, PageHeader, Pager, Tag, inv } from '../../components/ui.jsx';
 
 const POR_PAG = 8;

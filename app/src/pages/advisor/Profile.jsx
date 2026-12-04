@@ -1,8 +1,8 @@
 // HU-3 · Mi ficha de asesor (lectura y edición): grado, departamento, líneas, experiencia y cupo máximo.
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext.jsx';
-import { DEPARTAMENTOS, GRADOS, LINEAS, TITULOS } from '../../data/seed.jsx';
-import * as D from '../../services/domain.jsx';
+import { DEPARTAMENTOS, GRADOS, LINEAS, TITULOS } from '../../data/seed.js';
+import * as D from '../../services/domain.js';
 import { Avatar, Field, LineTags, Modal, PageHeader, Progress, inv } from '../../components/ui.jsx';
 import { Link } from 'react-router-dom';
 

@@ -2,9 +2,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { CRITERIOS, REQ_ADMIN } from '../../data/seed.jsx';
-import * as D from '../../services/domain.jsx';
-import { fmt } from '../../services/dates.jsx';
+import { CRITERIOS, REQ_ADMIN } from '../../data/seed.js';
+import * as D from '../../services/domain.js';
+import { fmt } from '../../services/dates.js';
 import { EmptyState, Modal, PageHeader, Tag } from '../../components/ui.jsx';
 import ActaSheet from '../../components/ActaSheet.jsx';
 

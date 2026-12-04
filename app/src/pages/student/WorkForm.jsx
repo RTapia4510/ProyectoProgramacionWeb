@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { LINEAS } from '../../data/seed.jsx';
-import * as D from '../../services/domain.jsx';
+import { LINEAS } from '../../data/seed.js';
+import * as D from '../../services/domain.js';
 import { Field, PageHeader, Progress, Tag, TagsInput, inv } from '../../components/ui.jsx';
 
 export default function WorkForm({ editar }) {

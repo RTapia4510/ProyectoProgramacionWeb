@@ -31,15 +31,20 @@ const Avance = sequelize.define('Avance', {
     validate: { isIn: [['entregado', 'observado', 'aprobado']] } 
   },
   retraso: { 
-    type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
-    fechaRevision: { type: DataTypes.DATEONLY },
+    type: DataTypes.BOOLEAN, 
+    allowNull: false, 
+    defaultValue: false 
+  },
+  fechaRevision: { 
+    type: DataTypes.DATEONLY 
+  },
 },{
   tableName: 'avances',
   timestamps: true,
   indexes: [
-    { unique: true, fields: ['entregable_id', 'version'] },
+    { unique: true, fields: ['entregableId', 'version'] },
     { fields: ['estado'] }
   ]
-})
+});
 
 export default Avance;

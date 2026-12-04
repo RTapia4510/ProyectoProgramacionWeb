@@ -32,9 +32,9 @@ const Solicitud = sequelize.define('Solicitud', {
   tableName: 'solicitudes',
   timestamps: true,
   indexes: [
-    { fields: ['trabajo_id', 'estado'] }, 
-    { fields: ['asesor_id', 'estado'] }
+    { fields: ['trabajoId', 'estado'] }, 
+    { fields: ['asesorId', 'estado'] }
   ]
-})
+});
 
 export default Solicitud;

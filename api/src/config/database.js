@@ -1,34 +1,19 @@
 import Sequelize from 'sequelize';
 import pg from 'pg';
-import dotenv from 'dotenv';
 
-dotenv.config();
+const url =
+  process.env.DATABASE_URL ||
+  'postgresql://neondb_owner:npg_FXs7SbDEZmR3@ep-restless-wind-b6w4n8ym.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require';
 
-const hostname = process.env.DB_HOST || 'localhost';
-const username = process.env.DB_USER || 'postgres';
-const password = process.env.DB_PASSWORD || '1234';
-const database = process.env.DB_NAME || 'proyecto_web';
-const port = Number(process.env.DB_PORT) || 5432;
-const dialect = 'postgres';
-
-const sequelize = process.env.DATABASE_URL
-  ? new Sequelize(process.env.DATABASE_URL, {
-      dialect,
-      dialectModule: pg,
-      logging: false,
-      dialectOptions: {
-        ssl: {
-          require: true,
-          rejectUnauthorized: false
-        }
-      }
-    })
-  : new Sequelize(database, username, password, {
-      host: hostname,
-      port,
-      dialect,
-      dialectModule: pg,
-      logging: false
-    });
+const sequelize = new Sequelize(url, {
+  dialect: 'postgres',
+  dialectModule: pg,
+  dialectOptions: {
+    ssl: {
+      require: true,
+      rejectUnauthorized: false,
+    },
+  },
+});
 
 export default sequelize;

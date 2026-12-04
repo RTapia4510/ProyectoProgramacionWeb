@@ -16,7 +16,7 @@ export default function Alerts() {
   if (!t) return <div className="card-tfc"><EmptyState title="Aún no tienes trabajo" action={<Link className="btn btn-primary" to="/mi-trabajo/nuevo">Registrar mi trabajo</Link>} /></div>;
   const al = D.alertasTrabajo(db, t.id);
   const adminDias = D.diffDays(REQ_ADMIN.fecha, D.HOY);
-  const mostrarAdmin = D.esVigente(t) && adminDias >= 0;
+  const mostrarAdmin = D.esVigente(t) && adminDias >= 0 && adminDias <= 14;
   const hayAlertas = al.vencidos.length + al.proximos.length + (mostrarAdmin ? 1 : 0) > 0;
   const puede = (i) => i.puedeRegistrar && t.asesorId;
 

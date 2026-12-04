@@ -45,14 +45,14 @@ export default function MyWork() {
   const soloResp = resp ? undefined : 'Solo el responsable del equipo puede hacerlo';
 
   const abrirCambio = () => { setErr(''); setMotivo(''); setEstado(opciones.length === 1 ? opciones[0] : ''); setModal(true); };
-  const confirmar = () => {
-    if (!estado) return setErr('Selecciona el nuevo estado');
-    if (motivo.trim().length < minMotivo) return setErr(`Motivo obligatorio: mínimo ${minMotivo} caracteres · ${motivo.trim().length} / 500`);
-    const r = changeWorkState(t.id, estado, motivo.trim());
-    if (!r.ok) { setModal(false); return notify('danger', 'No se pudo actualizar el estado', r.error); }
-    setModal(false); setEstado(''); setMotivo('');
-    notify('success', `Estado actualizado a ${D.TAGS[estado][0]}`, avisoA(asesor));
-  };
+  const confirmar = async () => {
+  if (!estado) return setErr('Selecciona el nuevo estado');
+  if (motivo.trim().length < minMotivo) return setErr(`Motivo obligatorio: mínimo ${minMotivo} caracteres · ${motivo.trim().length} / 500`);
+  const r = await changeWorkState(t.id, estado, motivo.trim());
+  if (!r.ok) { setModal(false); return notify('danger', 'No se pudo actualizar el estado', r.error); }
+  setModal(false); setEstado(''); setMotivo('');
+  notify('success', `Estado actualizado a ${D.TAGS[estado][0]}`, avisoA(asesor));
+};
 
   const textoAvance = !es.length
     ? (vigente ? 'El plan de entregables se habilita cuando un asesor acepte' : 'El trabajo se cerró sin plan de entregables')

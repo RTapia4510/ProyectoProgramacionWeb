@@ -18,8 +18,8 @@ export default function Team() {
   const res = q.trim().length < 3 ? [] : db.usuarios.filter((u) => u.rol === 'estudiante' && u.estado === 'activo' && !t.integrantes.includes(u.id) && (norm(D.nombreCompleto(u)).includes(norm(q.trim())) || u.codigo.includes(q.trim())));
   const otro = (u) => db.trabajos.find((x) => x.id !== t.id && D.esVigente(x) && x.integrantes.includes(u.id));
 
-  const agregar = (u) => {
-    const r = addMember(t.id, u.id);
+  const agregar = async (u) => {
+    const r = await addMember(t.id, u.id);
     if (r.ok) notify('success', 'Integrante agregado', `${D.nombreCompleto(u)} se unió al equipo.`);
     else if (r.conflicto) setConflicto({ u, trabajo: r.conflicto });
     else notify('danger', 'No se pudo agregar', r.error);
@@ -68,8 +68,8 @@ export default function Team() {
           </div>
         </div>
       </div>
-      {conf?.tipo === 'retirar' && <ConfirmModal title="Retirar integrante" danger confirmLabel="Retirar" onClose={() => setConf(null)} onConfirm={() => { removeMember(t.id, conf.u.id); setConf(null); notify('success', 'Integrante retirado', D.nombreCompleto(conf.u)); }}>¿Seguro que deseas retirar a <b>{D.nombreCompleto(conf.u)}</b> del equipo?</ConfirmModal>}
-      {conf?.tipo === 'resp' && <ConfirmModal title="Transferir responsabilidad" confirmLabel="Marcar responsable" onClose={() => setConf(null)} onConfirm={() => { setResponsable(t.id, conf.u.id); setConf(null); notify('success', 'Responsable actualizado', `${D.nombreCompleto(conf.u)} es ahora el responsable.`); }}>Al transferirla, <b>{D.nombreCompleto(conf.u)}</b> registrará los avances y recibirá las notificaciones. Tú dejarás de poder editar el equipo.</ConfirmModal>}
+      {conf?.tipo === 'retirar' && <ConfirmModal title="Retirar integrante" danger confirmLabel="Retirar" onClose={() => setConf(null)} onConfirm={async () => { const r = await removeMember(t.id, conf.u.id); setConf(null); if (r?.ok) notify('success', 'Integrante retirado', D.nombreCompleto(conf.u)); else notify('danger', 'Error', r?.error); }}>¿Seguro que deseas retirar a <b>{D.nombreCompleto(conf.u)}</b> del equipo?</ConfirmModal>}
+      {conf?.tipo === 'resp' && <ConfirmModal title="Transferir responsabilidad" confirmLabel="Marcar responsable" onClose={() => setConf(null)} onConfirm={async () => { const r = await setResponsable(t.id, conf.u.id); setConf(null); if (r?.ok) notify('success', 'Responsable actualizado', `${D.nombreCompleto(conf.u)} es ahora el responsable.`); else notify('danger', 'Error', r?.error); }}>Al transferirla, <b>{D.nombreCompleto(conf.u)}</b> registrará los avances y recibirá las notificaciones. Tú dejarás de poder editar el equipo.</ConfirmModal>}
       {conflicto && (
         <Modal title="No se pudo agregar al integrante" onClose={() => setConflicto(null)} footer={<><button className="btn btn-link" onClick={() => setConflicto(null)}>Cerrar</button><button className="btn btn-primary" onClick={() => { setConflicto(null); setQ(''); }}>Buscar otro estudiante</button></>}>
           <div className="card-tfc warn p-2 small text-warn2 mb-3"><b>{D.nombreCompleto(conflicto.u)}</b> ya participa en el trabajo «{conflicto.trabajo.titulo}», {D.TAGS[conflicto.trabajo.estado][0].toLowerCase()} desde el {conflicto.trabajo.registrado.split('-').reverse().join('/')}.</div>

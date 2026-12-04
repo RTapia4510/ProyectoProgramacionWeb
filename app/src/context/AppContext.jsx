@@ -1,8 +1,9 @@
-// Estado global (Context + hooks). Toda la data vive en el front y se persiste en localStorage.
+// Estado global (Context + hooks). Sincroniza HU-2 con el backend REST y mantiene respaldo local.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { createSeed, FECHAS_PLANTILLA, HORAS, SALAS, SEMESTRE, TITULOS, VENTANA_SUST, CRITERIOS } from '../data/seed.jsx';
 import { HOY } from '../services/dates.jsx';
 import * as D from '../services/domain.jsx';
+import * as trabajosApi from '../services/trabajos.api.js';
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
@@ -20,6 +21,17 @@ const loadDb = () => {
 const fail = (error, extra = {}) => ({ ok: false, error, ...extra });
 const ok = (extra = {}) => ({ ok: true, ...extra });
 
+// Normaliza un trabajo recibido desde la API al formato esperado por el estado del frontend
+const normalizarTrabajoApi = (t) => ({
+  ...t,
+  integrantes: Array.isArray(t.integrantes)
+    ? t.integrantes.map((m) => (typeof m === 'object' && m !== null ? m.id : m))
+    : [],
+  asesorId: t.asesorId ?? null,
+  motivoEstado: t.motivoEstado ?? '',
+  cerradoEn: t.cerradoEn ?? null,
+});
+
 export function AppProvider({ children }) {
   const [db, setDb] = useState(loadDb);
   const [sesionId, setSesionId] = useState(() => localStorage.getItem(SES_KEY));
@@ -29,7 +41,41 @@ export function AppProvider({ children }) {
     try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch { /* sin almacenamiento */ }
   }, [db]);
 
-  const user = useMemo(() => db.usuarios.find((u) => u.id === sesionId && u.estado === 'activo') || null, [db, sesionId]);
+  const user = useMemo(() => db.usuarios.find((u) => String(u.id) === String(sesionId) && u.estado === 'activo') || null, [db, sesionId]);
+
+  // Sincroniza trabajos y borrador de HU-2 desde PostgreSQL cuando hay un estudiante autenticado
+  useEffect(() => {
+    if (!user || user.rol !== 'estudiante' || !Number.isInteger(Number(user.id))) return;
+    let activo = true;
+
+    (async () => {
+      const [resTrabajos, resBorrador] = await Promise.all([
+        trabajosApi.listarTrabajos(user.id),
+        trabajosApi.obtenerBorrador(user.id),
+      ]);
+      if (!activo) return;
+
+      setDb((d) => {
+        let trabajos = d.trabajos;
+        if (resTrabajos.ok && Array.isArray(resTrabajos.data)) {
+          const remotos = resTrabajos.data.map(normalizarTrabajoApi);
+          const idsRemotos = new Set(remotos.map((x) => String(x.id)));
+          const otros = d.trabajos.filter((x) => !idsRemotos.has(String(x.id)) && !x.integrantes.includes(user.id));
+          trabajos = [...otros, ...remotos];
+        }
+
+        const borradores = { ...d.borradores };
+        if (resBorrador.ok) {
+          if (resBorrador.data?.datos) borradores[user.id] = resBorrador.data.datos;
+          else delete borradores[user.id];
+        }
+
+        return { ...d, trabajos, borradores };
+      });
+    })();
+
+    return () => { activo = false; };
+  }, [user]);
 
   const notify = useCallback((type, title, text) => {
     const id = D.uid('n');
@@ -79,25 +125,68 @@ export function AppProvider({ children }) {
     return ok();
   };
 
-  /* ---------- HU-2 Registro del trabajo ---------- */
-  const createWork = (f, estId) => {
+  /* ---------- HU-2 Registro y gestión del trabajo (conectado a API REST) ---------- */
+  const createWork = async (f, estId) => {
     const vig = D.trabajosDe(db, estId).find(D.esVigente);
     if (vig) return fail('Ya tienes un trabajo vigente.', { vigente: vig });
-    const n = String(Math.max(0, ...db.trabajos.map((t) => parseInt(t.codigo.split('-').pop(), 10))) + 1).padStart(3, '0');
     const est = D.byId(db.usuarios, estId);
+
+    const res = await trabajosApi.crearTrabajo({
+      ...f,
+      carrera: est.carrera,
+      responsableId: estId,
+      integrantesIds: [estId],
+    });
+
+    if (res.ok) {
+      const trabajo = normalizarTrabajoApi(res.data);
+      setDb((d) => {
+        const b = { ...d.borradores };
+        delete b[estId];
+        return { ...d, trabajos: [...d.trabajos, trabajo], borradores: b };
+      });
+      return ok({ trabajo });
+    }
+
+    if (res.error !== 'No se pudo conectar con el servidor') {
+      return fail(res.error);
+    }
+
+    // Respaldo local si el backend está apagado
+    const n = String(Math.max(0, ...db.trabajos.map((t) => parseInt(t.codigo.split('-').pop(), 10) || 0)) + 1).padStart(3, '0');
     const trabajo = { id: `t${n}`, codigo: `TFC-2026-2-${n}`, carrera: est.carrera, estado: 'propuesta', responsableId: estId, integrantes: [estId], asesorId: null, registrado: HOY, motivoEstado: '', cerradoEn: null, ...f };
     setDb((d) => { const b = { ...d.borradores }; delete b[estId]; return { ...d, trabajos: [...d.trabajos, trabajo], borradores: b }; });
     return ok({ trabajo });
   };
-  const saveDraft = (estId, f) => setDb((d) => ({ ...d, borradores: { ...d.borradores, [estId]: f } }));
-  const updateWork = (id, p) => patch('trabajos', id, p);
-  const changeWorkState = (id, nuevo, motivo) => {
+
+  const saveDraft = async (estId, f) => {
+    setDb((d) => ({ ...d, borradores: { ...d.borradores, [estId]: f } }));
+    await trabajosApi.guardarBorrador(estId, f);
+  };
+
+  const updateWork = async (id, p) => {
+    const actual = D.byId(db.trabajos, id);
+    const res = await trabajosApi.actualizarTrabajo(id, { ...actual, ...p });
+    if (!res.ok && res.error !== 'No se pudo conectar con el servidor') {
+      return fail(res.error);
+    }
+    patch('trabajos', id, res.ok ? normalizarTrabajoApi(res.data) : p);
+    return ok();
+  };
+
+  const changeWorkState = async (id, nuevo, motivo) => {
     if (nuevo === 'concluido') {
       const es = D.entregablesDe(db, id).filter((e) => e.obligatorio);
       const pend = es.filter((e) => !D.aprobadoE(db, e)).length;
       if (!es.length) return fail('El trabajo aún no tiene plan de entregables.');
       if (pend) return fail(pend === 1 ? 'Queda 1 entregable sin aprobar.' : `Quedan ${pend} entregables sin aprobar.`);
     }
+
+    const res = await trabajosApi.cambiarEstadoTrabajo(id, nuevo, motivo);
+    if (!res.ok && res.error !== 'No se pudo conectar con el servidor') {
+      return fail(res.error);
+    }
+
     setDb((d) => ({
       ...d,
       trabajos: d.trabajos.map((t) => (t.id === id ? { ...t, estado: nuevo, motivoEstado: motivo, cerradoEn: HOY } : t)),
@@ -105,16 +194,39 @@ export function AppProvider({ children }) {
     }));
     return ok();
   };
-  const addMember = (tid, sid) => {
+
+  const addMember = async (tid, sid) => {
     const t = D.byId(db.trabajos, tid);
     if (t.integrantes.length >= 3) return fail('El equipo ya tiene 3 integrantes.');
     const otro = db.trabajos.find((x) => x.id !== tid && D.esVigente(x) && x.integrantes.includes(sid));
     if (otro) return fail('conflicto', { conflicto: otro });
+
+    const res = await trabajosApi.agregarIntegrante(tid, sid);
+    if (!res.ok && res.error !== 'No se pudo conectar con el servidor') {
+      return fail(res.error);
+    }
+
     patch('trabajos', tid, { integrantes: [...t.integrantes, sid] });
     return ok();
   };
-  const removeMember = (tid, sid) => patch('trabajos', tid, (t) => ({ integrantes: t.integrantes.filter((x) => x !== sid) }));
-  const setResponsable = (tid, sid) => patch('trabajos', tid, { responsableId: sid });
+
+  const removeMember = async (tid, sid) => {
+    const res = await trabajosApi.retirarIntegrante(tid, sid);
+    if (!res.ok && res.error !== 'No se pudo conectar con el servidor') {
+      return fail(res.error);
+    }
+    patch('trabajos', tid, (t) => ({ integrantes: t.integrantes.filter((x) => x !== sid) }));
+    return ok();
+  };
+
+  const setResponsable = async (tid, sid) => {
+    const res = await trabajosApi.cambiarResponsable(tid, sid);
+    if (!res.ok && res.error !== 'No se pudo conectar con el servidor') {
+      return fail(res.error);
+    }
+    patch('trabajos', tid, { responsableId: sid });
+    return ok();
+  };
 
   /* ---------- HU-3 Asesores y asignación ---------- */
   const requestAdvisor = (tid, aid, mensaje) => {

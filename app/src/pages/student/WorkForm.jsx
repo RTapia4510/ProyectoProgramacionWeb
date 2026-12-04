@@ -48,17 +48,22 @@ export default function WorkForm({ editar }) {
     return e;
   };
   const err = intentado ? validar() : {};
-  const enviar = () => {
-    const e = validar();
-    setIntentado(true);
-    if (Object.keys(e).length) return notify('danger', 'No pudimos registrar el trabajo', `Revisa ${Object.keys(e).length} campos antes de continuar.`);
-    const datos = { titulo: f.titulo.trim(), linea: f.linea, resumen: f.resumen.trim(), objetivos: f.objetivos.trim(), palabras: f.palabras };
-    if (editar) { updateWork(vigente.id, datos); notify('success', 'Ficha actualizada', 'Los cambios se guardaron.'); return nav('/mi-trabajo'); }
-    const r = createWork(datos, user.id);
-    if (!r.ok) return notify('danger', 'No se pudo registrar', r.error);
-    notify('success', 'Trabajo registrado', `Código ${r.trabajo.codigo}. Ahora puedes agregar integrantes y solicitar asesor.`);
-    nav('/mi-trabajo');
-  };
+const enviar = async () => {
+  const e = validar();
+  setIntentado(true);
+  if (Object.keys(e).length) return notify('danger', 'No pudimos registrar el trabajo', `Revisa ${Object.keys(e).length} campos antes de continuar.`);
+  const datos = { titulo: f.titulo.trim(), linea: f.linea, resumen: f.resumen.trim(), objetivos: f.objetivos.trim(), palabras: f.palabras };
+  if (editar) {
+    const rUpd = await updateWork(vigente.id, datos);
+    if (!rUpd.ok) return notify('danger', 'No se pudo actualizar', rUpd.error);
+    notify('success', 'Ficha actualizada', 'Los cambios se guardaron.');
+    return nav('/mi-trabajo');
+  }
+  const r = await createWork(datos, user.id);
+  if (!r.ok) return notify('danger', 'No se pudo registrar', r.error);
+  notify('success', 'Trabajo registrado', `Código ${r.trabajo.codigo}. Ahora puedes agregar integrantes y solicitar asesor.`);
+  nav('/mi-trabajo');
+};
   const lineaBloqueada = editar && vigente.asesorId;
 
   return (

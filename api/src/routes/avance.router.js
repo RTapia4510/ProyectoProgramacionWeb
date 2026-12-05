@@ -1,4 +1,4 @@
-import { autenticar } from '../middlewares/auth.js';
+import { autenticar, requerirRol } from '../middlewares/auth.js';
 import { Router } from 'express';
 import * as c from '../controllers/avance.controller.js';
 

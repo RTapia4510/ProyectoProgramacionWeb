@@ -9,13 +9,28 @@ export default function AdvisorDetail() {
   const { db, user } = useApp();
   const { id } = useParams();
   const { abrir, node, trabajo } = useSolicitud();
-  const a = D.byId(db.usuarios, id);
-  if (!a || a.rol !== 'asesor' || a.estado !== 'activo') return <div className="card-tfc"><EmptyState title="Asesor no encontrado" text="La ficha no existe o el asesor aún no está habilitado." action={<Link to="/asesores" className="btn btn-primary">Volver al directorio</Link>} /></div>;
+  const encontrado = D.byId(db.usuarios, id);
+
+  if (!encontrado || encontrado.rol !== 'asesor' || encontrado.estado !== 'activo') {
+    return <div className="card-tfc"><EmptyState title="Asesor no encontrado" text="La ficha no existe o el asesor aún no está habilitado." action={<Link to="/asesores" className="btn btn-primary">Volver al directorio</Link>} /></div>;
+  }
+
+  const a = {
+    ...encontrado,
+    lineas: Array.isArray(encontrado.lineas) ? encontrado.lineas : [],
+    experiencia: typeof encontrado.experiencia === 'string' ? encontrado.experiencia : '',
+    asesorados: Number(encontrado.asesorados) || 0,
+    concluidos: Number(encontrado.concluidos) || 0,
+    jurados: Number(encontrado.jurados) || 0,
+    tiempoRevision: Number(encontrado.tiempoRevision) || 0,
+    grado: encontrado.grado || 'Grado no registrado',
+    departamento: encontrado.departamento || 'No especificado'
+  };
 
   const c = D.cupoAsesor(db, a);
   const propia = user && user.id === a.id;
   const aCargo = c.cargo;
-  const coincide = trabajo && a.lineas.includes(trabajo.linea);
+  const coincide = Boolean(trabajo && a.lineas.includes(trabajo.linea));
   const act = trabajo && D.solicitudActiva(db, trabajo.id);
 
   return (

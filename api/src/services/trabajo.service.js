@@ -1,5 +1,6 @@
 // Registro y gestión del trabajo de fin de carrera: ficha, estado, equipo y borrador.
 import { actualizarYObtener, requerir } from '../utils/baseDatos.js';
+import { Estudiante } from '../models/relaciones.js';
 import trabajoRepo from '../repositories/trabajo.repository.js';
 import usuarioRepo from '../repositories/usuario.repository.js';
 import solicitudRepo from '../repositories/solicitud.repository.js';
@@ -38,15 +39,42 @@ const validarFicha = (f, { editando = false } = {}) => {
 
 export async function crearTrabajo(usuario, f) {
   const vigente = await trabajoRepo.findVigenteByEstudiante(usuario.id);
-  if (vigente) throw conflicto('Ya tienes un trabajo vigente.', { vigente: serializar(vigente) });
+
+  if (vigente) {
+    throw conflicto('Ya tienes un trabajo vigente.', {
+      vigente: serializar(vigente)
+    });
+  }
+
+  // La carrera pertenece al perfil Estudiante, no a la tabla Usuario.
+  const perfilEstudiante = requerir(
+    await Estudiante.findByPk(usuario.id),
+    'No encontramos el perfil académico del estudiante.'
+  );
+
   const { editando, ...datos } = validarFicha(f);
-  const numero = String(requerir(await trabajoRepo.getSiguienteNumero())).padStart(3, '0');
+
+  const numero = String(
+    requerir(await trabajoRepo.getSiguienteNumero())
+  ).padStart(3, '0');
+
   // El repositorio crea el trabajo, su equipo y descarta el borrador en una sola transacción.
-  const creado = requerir(await trabajoRepo.createConEquipo({
-    datos: { codigo: `TFC-2026-2-${numero}`, carrera: usuario.carrera, estado: 'propuesta', responsableId: usuario.id, registrado: hoy(), ...datos },
-    integrantes: [usuario.id],
-    borradorUsuarioId: usuario.id,
-  }), 'No se pudo registrar el trabajo.');
+  const creado = requerir(
+    await trabajoRepo.createConEquipo({
+      datos: {
+        codigo: `TFC-2026-2-${numero}`,
+        carrera: perfilEstudiante.carrera,
+        estado: 'propuesta',
+        responsableId: usuario.id,
+        registrado: hoy(),
+        ...datos
+      },
+      integrantes: [usuario.id],
+      borradorUsuarioId: usuario.id
+    }),
+    'No se pudo registrar el trabajo.'
+  );
+
   return { trabajo: serializar(creado) };
 }
 

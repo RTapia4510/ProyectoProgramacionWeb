@@ -8,6 +8,11 @@ import { Link } from 'react-router-dom';
 
 export default function Profile() {
   const { db, user, updateAdvisorProfile, notify } = useApp();
+  const lineas = Array.isArray(user.lineas) ? user.lineas : [];
+  const experiencia = typeof user.experiencia === 'string' ? user.experiencia : '';
+  const grado = user.grado || '';
+  const departamento = user.departamento || '';
+  const cupoMax = Number(user.cupoMax) || 0;
   const [edit, setEdit] = useState(false);
   const [f, setF] = useState(null);
   const [err, setErr] = useState({});
@@ -15,8 +20,26 @@ export default function Profile() {
   const pendSol = db.solicitudes.filter((s) => s.asesorId === user.id && s.estado === 'pendiente').length;
   const pendRev = D.pendientesRevision(db, user.id).length;
   const sinPlan = db.trabajos.filter((t) => t.asesorId === user.id && D.esVigente(t) && D.entregablesDe(db, t.id).length === 0).length;
-  const abrir = () => { setF({ grado: user.grado, departamento: user.departamento, lineas: [...user.lineas], experiencia: user.experiencia, cupoMax: String(user.cupoMax) }); setErr({}); setEdit(true); };
-  const toggleLinea = (l) => setF({ ...f, lineas: f.lineas.includes(l) ? f.lineas.filter((x) => x !== l) : f.lineas.length < 3 ? [...f.lineas, l] : f.lineas });
+  const abrir = () => {
+    setF({
+      grado,
+      departamento,
+      lineas: [...lineas],
+      experiencia,
+      cupoMax: String(cupoMax)
+    });
+    setErr({});
+    setEdit(true);
+  };
+  
+  const toggleLinea = (l) => setF((actual) => ({
+    ...actual,
+    lineas: actual.lineas.includes(l)
+      ? actual.lineas.filter((x) => x !== l)
+      : actual.lineas.length < 3
+        ? [...actual.lineas, l]
+        : actual.lineas
+  }));
 
   const guardar = async () => {
     const e = {};

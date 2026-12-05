@@ -43,14 +43,22 @@ repository.findByCodigo = async (codigo) => {
 repository.findByIds = async (ids) => {
   try {
     if (!ids.length) return [];
+
     return await Usuario.findAll({
-      where: { id: { [Op.in]: ids } }
+      where: {
+        id: { [Op.in]: ids }
+      },
+      include: [{
+        model: Asesor,
+        as: 'asesor',
+        required: false
+      }]
     });
   } catch (error) {
     console.log(error);
     return null;
   }
-}
+};
 
 repository.findAsesoresActivos = async () => {
   try {
@@ -59,7 +67,7 @@ repository.findAsesoresActivos = async () => {
       include: [{
         model: Asesor,
         as: 'asesor',
-        required: true
+        required: false
       }],
       order: [['apellidos', 'ASC']]
     });
@@ -67,7 +75,42 @@ repository.findAsesoresActivos = async () => {
     console.log(error);
     return null;
   }
-}
+};
+
+repository.findAsesorById = async (id) => {
+  try {
+    return await Usuario.findOne({
+      where: {
+        id,
+        rol: 'asesor'
+      },
+      include: [{
+        model: Asesor,
+        as: 'asesor',
+        required: false
+      }]
+    });
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+};
+
+repository.findAllConAsesores = async () => {
+  try {
+    return await Usuario.findAll({
+      include: [{
+        model: Asesor,
+        as: 'asesor',
+        required: false
+      }],
+      order: [['rol', 'ASC'], ['apellidos', 'ASC']]
+    });
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+};
 
 // Estudiantes activos cuyo nombre, apellido o código contiene el texto.
 repository.searchEstudiantes = async (texto, excluirIds = []) => {

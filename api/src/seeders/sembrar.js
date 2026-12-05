@@ -1,6 +1,7 @@
 // Crea las tablas (si faltan) y carga los datos de ejemplo. Usado por migrate.js y por el reinicio de demostración.
 import { sequelize, Usuario, Estudiante, Asesor, Admin, Trabajo, TrabajoIntegrante, Solicitud, Entregable, Avance, Comentario, Sustentacion, SustentacionJurado, Invitacion } from '../models/relaciones.js';
 import { crearDatosEjemplo } from './seedData.js';
+import { generarPassword } from '../services/password.service.js';
 
 export async function sembrar({ reset = false } = {}) {
   await sequelize.sync({ force: reset });
@@ -19,18 +20,20 @@ export async function sembrar({ reset = false } = {}) {
 
     // 1. Usuarios
     await Usuario.bulkCreate(
-      datos.usuarios.map(({ password, ...u }) => ({
-        id: u.id,
-        rol: u.rol,
-        estado: u.estado,
-        nombres: u.nombres,
-        apellidos: u.apellidos,
-        email: u.email.toLowerCase(),
-        password,
-        telefono: u.telefono || '',
-        notif: u.notif,
-        motivoBloqueo: u.motivoBloqueo
-      })),
+      await Promise.all(
+        datos.usuarios.map(async ({ password, ...u }) => ({
+          id: u.id,
+          rol: u.rol,
+          estado: u.estado,
+          nombres: u.nombres,
+          apellidos: u.apellidos,
+          email: u.email.toLowerCase(),
+          password: await generarPassword(password),
+          telefono: u.telefono || '',
+          notif: u.notif,
+          motivoBloqueo: u.motivoBloqueo
+        }))
+      ),
       opc
     );
 

@@ -1,15 +1,17 @@
 // Registro, inicio de sesión y recuperación de contraseña.
+import { randomBytes } from 'node:crypto';
 import { sequelize, Usuario, Estudiante, Asesor, Admin, Invitacion } from '../models/relaciones.js';
 import usuarioRepo from '../repositories/usuario.repository.js';
 import invitacionRepo from '../repositories/invitacion.repository.js';
 import recuperacionRepo from '../repositories/recuperacion.repository.js';
-import { verificarPassword } from './password.service.js';
+import { verificarPassword, generarPassword } from './password.service.js';
 import { vistaPropia } from './usuario.service.js';
 import { actualizarYObtener, requerir } from '../utils/baseDatos.js';
 import { CARRERAS, CICLOS, DEPARTAMENTOS, GRADOS, LIMITES, TITULOS } from '../config/catalogos.js';
 import { conflicto, demasiadosIntentos, noAutenticado, noEncontrado, prohibido, solicitudInvalida } from '../utils/errores.js';
 import { exigir, passwordValida, texto } from '../utils/validar.js';
 import { hoy } from '../utils/fechas.js';
+
 
 // Intentos fallidos por correo (en memoria): 5 fallos bloquean el acceso 15 minutos.
 const intentos = new Map();
@@ -32,7 +34,7 @@ export async function iniciarSesion({ email, password }) {
 
   const u = await usuarioRepo.findByEmail(correo);
 
-  if (!u || !verificarPassword(password, u.password)) {
+  if (!u || !(await verificarPassword(password, u.password))) {
     registro.n += 1;
 
     if (registro.n >= LIMITES.intentosLogin) {
@@ -111,7 +113,7 @@ export async function registrarEstudiante(f) {
       nombres: texto(f.nombres),
       apellidos: texto(f.apellidos),
       email,
-      password: texto(f.password)
+      password: await generarPassword(texto(f.password))
     }, { transaction });
 
     await Estudiante.create({
@@ -162,7 +164,7 @@ export async function registrarAsesor(f) {
       nombres: texto(f.nombres),
       apellidos: texto(f.apellidos),
       email,
-      password: texto(f.password)
+      password: await generarPassword(texto(f.password))
     }, { transaction });
 
     await Asesor.create({
@@ -186,7 +188,7 @@ export async function solicitarRecuperacion({ email }) {
   const u = await usuarioRepo.findByEmail(texto(email));
   const respuesta = { mensaje: 'Si el correo está registrado, enviaremos un enlace para crear una nueva contraseña.' };
   if (!u || u.estado === 'bloqueado') return respuesta;
-  const token = Array.from({ length: 48 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+  const token = randomBytes(24).toString('hex');
   requerir(await recuperacionRepo.create({ token, usuarioId: u.id, expiraEn: new Date(Date.now() + LIMITES.recuperacionMinutos * 60000) }));
   if (process.env.NODE_ENV !== 'production') { console.log(`[recuperación] ${u.email}: token ${token}`); respuesta.tokenDemo = token; }
   return respuesta;
@@ -196,7 +198,8 @@ export async function restablecerPassword({ token, password }) {
   if (!passwordValida(password)) throw solicitudInvalida('La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.');
   const r = await recuperacionRepo.findVigente(texto(token));
   if (!r) throw solicitudInvalida('El enlace no es válido o ya venció.');
-  requerir(await usuarioRepo.update({ password: texto(password) }, r.usuarioId));
+  const hash = await generarPassword(texto(password));
+  requerir(await usuarioRepo.update({ password: hash }, r.usuarioId));
   requerir(await recuperacionRepo.update({ usado: true }, r.id));
   return { mensaje: 'Contraseña actualizada.' };
 }
@@ -231,7 +234,7 @@ export async function registrarCoordinador(token, { password }) {
       nombres: i.nombres,
       apellidos: i.apellidos,
       email: i.email,
-      password: texto(password)
+      password: await generarPassword(texto(password))
     }, { transaction });
 
     await Admin.create({

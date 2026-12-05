@@ -16,9 +16,27 @@ export default function Sustentaciones() {
   const porProgramar = db.trabajos.filter((t) => t.estado === 'concluido' && !D.sustDe(db, t.id));
   const abrir = (s) => { setRep(s); setF({ fecha: s.fecha, hora: s.hora, sala: s.sala, modalidad: s.modalidad }); setErr(null); };
   const guardar = async () => {
+    if (!rep?.id) {
+      setErr('No se ha seleccionado una sustentación para reprogramar.');
+      return;
+    }
+
     const r = await rescheduleSust(rep.id, f);
-    if (r.ok) { setRep(null); return notify('success', 'Sustentación reprogramada', 'Se notificó al equipo, al asesor y al jurado.'); }
-    setErr(r.error === 'ocupada' ? `La sala ${f.sala} está ocupada el ${fmt(f.fecha)} a las ${f.hora}. Alternativas: ${r.alternativas.map((x) => `${x.sala} · ${x.hora}`).join(' · ')}` : r.error);
+
+    if (r.ok) {
+      setRep(null);
+      return notify(
+        'success',
+        'Sustentación reprogramada',
+        'Se notificó al equipo, al asesor y al jurado.'
+      );
+    }
+
+    setErr(
+      r.error === 'ocupada'
+        ? `La sala ${f.sala} está ocupada el ${fmt(f.fecha)} a las ${f.hora}. Alternativas: ${r.alternativas.map((x) => `${x.sala} · ${x.hora}`).join(' · ')}`
+        : r.error
+    );
   };
   return (
     <>

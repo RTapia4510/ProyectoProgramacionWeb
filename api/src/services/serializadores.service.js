@@ -2,6 +2,56 @@
 const fila = (x) => (x && typeof x.toJSON === 'function' ? x.toJSON() : x);
 const porCreacion = (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
 
+// Combina los datos comunes de Usuario con el perfil específico de Asesor.
+export const combinarAsesor = (dato) => {
+  const usuario = fila(dato);
+
+  if (!usuario) return usuario;
+
+  const perfil = fila(usuario.asesor) || {};
+
+  const {
+    asesor,
+    password,
+    createdAt,
+    updatedAt,
+    ...datosUsuario
+  } = usuario;
+
+  const {
+    idUsuario,
+    password: passwordAsesor,
+    createdAt: perfilCreatedAt,
+    updatedAt: perfilUpdatedAt,
+    ...datosAsesor
+  } = perfil;
+
+  const combinado = {
+    ...datosUsuario,
+    ...datosAsesor
+  };
+
+  return {
+    ...combinado,
+
+    id: datosUsuario.id,
+
+    lineas: Array.isArray(combinado.lineas)
+      ? combinado.lineas
+      : [],
+
+    experiencia: combinado.experiencia || '',
+
+    cupoMax: Number.isFinite(Number(combinado.cupoMax))
+      ? Number(combinado.cupoMax)
+      : 0,
+
+    ocupadosBase: Number(combinado.ocupadosBase) || 0,
+
+    juradosBase: Number(combinado.juradosBase) || 0
+  };
+};
+
 export const usuarioCompleto = (u) => {
   const { password, createdAt, updatedAt, ...resto } = fila(u); // eslint-disable-line no-unused-vars
   return resto;
@@ -13,11 +63,31 @@ export const estudianteBasico = (u) => ({
 });
 
 // Asesor visto por visitantes y estudiantes (sin conflictos internos ni datos de contacto salvo sesión iniciada).
-export const asesorPublico = (a, autenticado) => ({
-  id: a.id, rol: a.rol, estado: a.estado, titulo: a.titulo, nombres: a.nombres, apellidos: a.apellidos, departamento: a.departamento, grado: a.grado,
-  lineas: a.lineas, experiencia: a.experiencia, cupoMax: a.cupoMax, tiempoRevision: a.tiempoRevision, asesorados: a.asesorados, concluidos: a.concluidos,
-  jurados: a.jurados, cupo: a.cupo, juradosCiclo: a.juradosCiclo, ...(autenticado ? { email: a.email } : {}),
-});
+export const asesorPublico = (dato, autenticado) => {
+  const a = combinarAsesor(dato);
+
+  return {
+    id: a.id,
+    rol: a.rol,
+    estado: a.estado,
+    titulo: a.titulo,
+    nombres: a.nombres,
+    apellidos: a.apellidos,
+    departamento: a.departamento,
+    grado: a.grado,
+    lineas: a.lineas,
+    experiencia: a.experiencia,
+    cupoMax: a.cupoMax,
+    tiempoRevision: a.tiempoRevision,
+    asesorados: a.asesorados,
+    concluidos: a.concluidos,
+    jurados: a.jurados,
+    cupo: a.cupo,
+    juradosCiclo: a.juradosCiclo,
+
+    ...(autenticado ? { email: a.email } : {})
+  };
+};
 
 export const trabajo = (t) => ({
   id: t.id, codigo: t.codigo, titulo: t.titulo, linea: t.linea, carrera: t.carrera, estado: t.estado, resumen: t.resumen, objetivos: t.objetivos,

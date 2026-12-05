@@ -34,7 +34,7 @@ const Invitacion = sequelize.define('Invitacion', {
   fecha: { 
     type: DataTypes.DATEONLY, 
     allowNull: false 
-  },
+  }
 }, {
   tableName: 'invitaciones',
   timestamps: true

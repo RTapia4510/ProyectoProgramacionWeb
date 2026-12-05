@@ -66,9 +66,9 @@ export async function fijarJurado(id, { jurado, presidenteId }) {
   if (jurado.includes(t.asesorId)) throw conflicto('El asesor del trabajo no puede integrar el jurado.');
   if (!presidenteId || !jurado.includes(presidenteId)) throw solicitudInvalida('Designa al presidente del jurado.');
   const miembros = await usuarioRepo.findByIds(jurado);
-  if (miembros.length !== 3 || miembros.some((m) => m.rol !== 'asesor' || m.estado !== 'activo')) throw solicitudInvalida('Todos los miembros deben ser docentes activos.');
-  if (!miembros.some((m) => m.grado === 'Doctor')) throw conflicto('Al menos un miembro debe tener grado de doctor.');
-  if (!miembros.some((m) => m.departamento === t.carrera)) throw conflicto('Al menos un miembro debe pertenecer al departamento del trabajo.');
+  if ( miembros.length !== 3 || miembros.some((m) => m.rol !== 'asesor' || m.estado !== 'activo' || !m.asesor )) {throw solicitudInvalida('Todos los miembros deben ser docentes activos y tener un perfil de asesor.');}
+  if (!miembros.some((m) => m.asesor.grado === 'Doctor')) {throw conflicto('Al menos un miembro debe tener grado de doctor.');}
+  if (!miembros.some((m) => m.asesor.departamento === t.carrera)) {throw conflicto('Al menos un miembro debe pertenecer al departamento del trabajo.');}
   requerir(await sustentacionRepo.updateJurado(id, jurado, presidenteId)); // reemplaza el jurado y fija al presidente en una transacción
   return { sust: serializar(await sustentacionRepo.findOne(id)) };
 }

@@ -20,7 +20,25 @@ export default function Directory() {
   const [orden, setOrden] = useState('cupo');
   const [page, setPage] = useState(1);
 
-  const todos = useMemo(() => db.usuarios.filter((u) => u.rol === 'asesor' && u.estado === 'activo').map((a) => ({ a, c: D.cupoAsesor(db, a) })), [db]);
+  const todos = useMemo(() =>
+    db.usuarios
+      .filter((u) => u.rol === 'asesor' && u.estado === 'activo')
+      .map((a) => {
+        const asesor = {
+          ...a,
+          lineas: Array.isArray(a.lineas) ? a.lineas : [],
+          experiencia: typeof a.experiencia === 'string' ? a.experiencia : '',
+          asesorados: Number(a.asesorados) || 0,
+          apellidos: a.apellidos || ''
+        };
+
+        return {
+          a: asesor,
+          c: D.cupoAsesor(db, asesor)
+        };
+      }),
+    [db]
+  );
   const lista = useMemo(() => {
     const r = todos.filter(({ a, c }) =>
       (!q || D.nombreCompleto(a).toLowerCase().includes(q.toLowerCase())) && (!linea || a.lineas.includes(linea)) && (!depto || a.departamento === depto) && (!soloCupo || c.disponible > 0));

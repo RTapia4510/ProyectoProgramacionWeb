@@ -1,4 +1,5 @@
 // HU-7 · Gestión de cuentas por la coordinación: bloqueo, validación de asesores, cupos e invitaciones.
+import { randomBytes } from 'node:crypto';
 import usuarioRepo from '../repositories/usuario.repository.js';
 import { sequelize, Usuario, Asesor } from '../models/relaciones.js';
 import invitacionRepo from '../repositories/invitacion.repository.js';
@@ -136,7 +137,7 @@ export async function invitarCoordinador({ nombres, apellidos, email }) {
   exigir(e);
   const correo = texto(email).toLowerCase();
   if ((await usuarioRepo.findByEmail(correo)) || (await invitacionRepo.findPendienteByEmail(correo))) throw conflicto('Este correo ya está registrado o tiene una invitación pendiente.');
-  const creada = requerir(await invitacionRepo.create({ token: Math.random().toString(16).slice(2, 26), nombres: texto(nombres), apellidos: texto(apellidos), email: correo, estado: 'pendiente', fecha: hoy() }));
+  const creada = requerir(await invitacionRepo.create({ token: randomBytes(24).toString('hex'), nombres: texto(nombres), apellidos: texto(apellidos), email: correo, estado: 'pendiente', fecha: hoy() }));
   return { invitacion: serializarInvitacion(creada) };
 }
 

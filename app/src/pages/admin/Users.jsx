@@ -26,7 +26,13 @@ export default function Users() {
   const pages = Math.max(1, Math.ceil(lista.length / POR_PAG));
   const p = Math.min(page, pages);
   const fila = lista.slice((p - 1) * POR_PAG, p * POR_PAG);
-  const carDep = [...new Set(us.map((u) => u.carrera || u.departamento))];
+  const carDep = [
+  ...new Set(
+    us
+      .map((u) => u.carrera || u.departamento)
+      .filter(Boolean)
+  )
+  ];
 
   const invitar = async () => {
     const e = {};

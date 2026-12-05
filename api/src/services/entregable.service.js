@@ -31,7 +31,10 @@ const validarItem = (f) => {
   return { nombre: texto(f.nombre), descripcion: texto(f.descripcion), fechaLimite: f.fechaLimite, peso, obligatorio: f.obligatorio !== false };
 };
 
-const sumaPesos = (entregables, excluirId = null) => entregables.filter((e) => e.id !== excluirId).reduce((s, e) => s + e.peso, 0);
+const sumaPesos = (entregables, excluirId = null) =>
+  entregables
+    .filter((e) => String(e.id) !== String(excluirId))
+    .reduce((s, e) => s + Number(e.peso), 0);
 
 export async function obtenerPlan(usuario, trabajoId) {
   await obtenerTrabajo(usuario, trabajoId); // verifica que el usuario pueda ver este trabajo

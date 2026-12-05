@@ -6,8 +6,8 @@ const router = Router();
 
 router.use(autenticar);
 
-router.patch('/:id/revision', c.revisar);
-router.post('/:id/comentarios', c.comentar);
+router.patch('/:id/revision', requerirRol('asesor'), c.revisar);
+router.post('/:id/comentarios', requerirRol('estudiante', 'asesor'), c.comentar);
 
 export default router;
 

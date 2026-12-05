@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import sequelize from '../config/database.js';
-import { Usuario, Estudiante } from '../models/relaciones.js';
+import { Usuario, Estudiante, Asesor } from '../models/relaciones.js';
 import RepositoryBase from './RepositoryBase.js';
 
 const repository = new RepositoryBase(Usuario);
@@ -56,6 +56,11 @@ repository.findAsesoresActivos = async () => {
   try {
     return await Usuario.findAll({
       where: { rol: 'asesor', estado: 'activo' },
+      include: [{
+        model: Asesor,
+        as: 'asesor',
+        required: true
+      }],
       order: [['apellidos', 'ASC']]
     });
   } catch (error) {

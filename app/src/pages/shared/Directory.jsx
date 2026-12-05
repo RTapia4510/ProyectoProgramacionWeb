@@ -67,7 +67,7 @@ export default function Directory() {
                 <LineTags items={a.lineas} />
                 {c.disponible === 0
                   ? <div className="card-tfc warn p-2 small text-warn2 mb-2">Sin cupo disponible · {c.max} de {c.max} ocupados</div>
-                  : <div className="small text-muted2 mb-2">{a.experiencia.split('.')[0]}. · {a.asesorados} trabajos asesorados</div>}
+                  : <div className="small text-muted2 mb-2">{a.experiencia?.split('.')[0] || 'Experiencia no registrada'} · {a.asesorados ?? 0} trabajos asesorados</div>}
                 <div className="mt-auto d-flex justify-content-between align-items-center border-top pt-3 gap-2">
                   <span className="small">Cupo <b className={c.disponible ? 'text-ok' : ''}>{c.disponible} de {c.max}</b></span>
                   <span className="d-flex gap-2">

@@ -9,9 +9,18 @@ export const cupoDeAsesor = async (asesor) => calcularCupo(asesor, requerir(awai
 // Agrega `cupo` y `juradosCiclo` a cada asesor (consulta única para toda la lista). Devuelve objetos JSON listos para serializar.
 export const decorarAsesores = async (asesores) => {
   if (!asesores.length) return [];
+
   const cargas = requerir(await trabajoRepo.countByAsesor());
   const jurados = requerir(await sustentacionRepo.countJuradoPorUsuario());
-  return asesores.map((a) => ({
-    ...a.toJSON(), cupo: calcularCupo(a, cargas[a.id] || 0), juradosCiclo: (a.juradosBase || 0) + (jurados[a.id] || 0),
-  }));
+
+  return asesores.map((a) => {
+    const usuario = a.toJSON();
+
+    return {
+      ...usuario,
+      ...usuario.asesor,
+      cupo: calcularCupo(usuario.asesor, cargas[a.id] || 0),
+      juradosCiclo: (usuario.asesor.juradosBase || 0) + (jurados[a.id] || 0)
+    };
+  });
 };

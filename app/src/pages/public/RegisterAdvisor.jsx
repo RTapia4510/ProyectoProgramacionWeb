@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { DEPARTAMENTOS, GRADOS } from '../../data/seed.jsx';
-import { pwdChecks } from '../../services/domain.jsx';
+import { DEPARTAMENTOS, GRADOS } from '../../data/seed.js';
+import { pwdChecks } from '../../services/domain.js';
 import { Field, PageHeader, inv } from '../../components/ui.jsx';
 
 export default function RegisterAdvisor() {

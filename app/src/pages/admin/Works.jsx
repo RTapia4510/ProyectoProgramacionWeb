@@ -1,9 +1,9 @@
 // HU-7 · Listado de trabajos del periodo con filtros (estado, línea, asesor, carrera) y exportación.
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext.jsx';
-import { CARRERAS, LINEAS } from '../../data/seed.jsx';
-import * as D from '../../services/domain.jsx';
-import { fmt } from '../../services/dates.jsx';
+import { CARRERAS, LINEAS } from '../../data/seed.js';
+import * as D from '../../services/domain.js';
+import { fmt } from '../../services/dates.js';
 import { EmptyState, Field, Modal, PageHeader, Pager, Progress, Tag } from '../../components/ui.jsx';
 import { Timeline } from '../../components/WorkViews.jsx';
 

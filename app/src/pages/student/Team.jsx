@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import * as D from '../../services/domain.jsx';
+import * as D from '../../services/domain.js';
 import { Avatar, ConfirmModal, EmptyState, Modal, PageHeader } from '../../components/ui.jsx';
 
 export default function Team() {

@@ -1,8 +1,8 @@
 // HU-1 · Mi cuenta: datos personales, académicos, cambio de contraseña y notificaciones.
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext.jsx';
-import { CARRERAS, CICLOS, DEPARTAMENTOS, GRADOS, TITULOS } from '../../data/seed.jsx';
-import { trabajoActivo, pwdChecks, ROLES } from '../../services/domain.jsx';
+import { CARRERAS, CICLOS, DEPARTAMENTOS, GRADOS, TITULOS } from '../../data/seed.js';
+import { trabajoActivo, pwdChecks, ROLES } from '../../services/domain.js';
 import { Field, PageHeader, PwdChecks, inv } from '../../components/ui.jsx';
 
 export default function Account() {

@@ -1,7 +1,7 @@
 // HU-7 · Carga por asesor: cupo ocupado, avances por revisar, tiempo de revisión y redistribución.
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext.jsx';
-import * as D from '../../services/domain.jsx';
+import * as D from '../../services/domain.js';
 import { ConfirmModal, Modal, PageHeader, Tag } from '../../components/ui.jsx';
 
 export default function Load() {

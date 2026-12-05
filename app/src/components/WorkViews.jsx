@@ -1,7 +1,7 @@
 // Piezas de trabajo compartidas entre roles: línea de tiempo de entregables y tarjeta de avance.
 import { Link } from 'react-router-dom';
-import * as D from '../services/domain.jsx';
-import { fmt } from '../services/dates.jsx';
+import * as D from '../services/domain.js';
+import { fmt } from '../services/dates.js';
 import { Tag } from './ui.jsx';
 
 // Línea de tiempo. `acciones(e, info)` permite al rol inyectar botones por entregable.

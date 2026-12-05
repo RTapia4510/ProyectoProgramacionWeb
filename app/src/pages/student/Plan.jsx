@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import * as D from '../../services/domain.jsx';
-import { fmt } from '../../services/dates.jsx';
+import * as D from '../../services/domain.js';
+import { fmt } from '../../services/dates.js';
 import { EmptyState, Progress } from '../../components/ui.jsx';
 import { Timeline } from '../../components/WorkViews.jsx';
 import { AmpliacionModal, AvanceModal } from '../../components/AvanceModal.jsx';

@@ -1,8 +1,8 @@
 // Marco común de todas las páginas: cabecera (72px), barra de navegación propia del rol (56px), contenido y pie.
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
-import * as D from '../services/domain.jsx';
-import { fmt } from '../services/dates.jsx';
+import * as D from '../services/domain.js';
+import { fmt } from '../services/dates.js';
 import { Avatar, RolePill, Toasts } from './ui.jsx';
 
 const NAV = {

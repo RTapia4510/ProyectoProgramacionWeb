@@ -1,6 +1,6 @@
 // Reglas de negocio y cálculos derivados (sin acceso a React ni a almacenamiento).
-import { HOY, diffDays, addDays } from './dates.jsx';
-import { ETAPAS, PLANTILLA } from '../data/seed.jsx';
+import { HOY, diffDays, addDays } from './dates.js';
+import { ETAPAS, PLANTILLA } from '../data/seed.js';
 
 export const TAGS = {
   propuesta: ['Propuesta', 'st-propuesta'], en_desarrollo: ['En desarrollo', 'st-info'], concluido: ['Concluido', 'st-ok'], desistido: ['Desistido', 'st-danger'],

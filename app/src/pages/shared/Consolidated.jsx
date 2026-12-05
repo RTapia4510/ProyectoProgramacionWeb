@@ -2,8 +2,8 @@
 // La usan el estudiante (/mi-trabajo/consolidado) y el asesor (/asesor/asesorados/:id).
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import * as D from '../../services/domain.jsx';
-import { fmt } from '../../services/dates.jsx';
+import * as D from '../../services/domain.js';
+import { fmt } from '../../services/dates.js';
 import { Avatar, EmptyState, Progress, Tag } from '../../components/ui.jsx';
 import { Timeline } from '../../components/WorkViews.jsx';
 

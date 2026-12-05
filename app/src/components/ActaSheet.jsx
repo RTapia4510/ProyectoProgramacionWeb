@@ -1,7 +1,7 @@
 // Acta de sustentación en formato A4 para impresión.
-import { CRITERIOS } from '../data/seed.jsx';
-import { fmt } from '../services/dates.jsx';
-import * as D from '../services/domain.jsx';
+import { CRITERIOS } from '../data/seed.js';
+import { fmt } from '../services/dates.js';
+import * as D from '../services/domain.js';
 
 export default function ActaSheet({ db, sust }) {
   const t = D.byId(db.trabajos, sust.trabajoId);

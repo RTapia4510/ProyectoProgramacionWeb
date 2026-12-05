@@ -2,9 +2,9 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { HORAS, MODALIDADES, SALAS, SALA_LABEL, VENTANA_SUST } from '../../data/seed.jsx';
-import * as D from '../../services/domain.jsx';
-import { fmt } from '../../services/dates.jsx';
+import { HORAS, MODALIDADES, SALAS, SALA_LABEL, VENTANA_SUST } from '../../data/seed.js';
+import * as D from '../../services/domain.js';
+import { fmt } from '../../services/dates.js';
 import { EmptyState, Field, Modal, PageHeader, inv } from '../../components/ui.jsx';
 
 export default function Program() {

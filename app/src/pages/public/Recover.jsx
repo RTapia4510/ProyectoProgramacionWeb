@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { pwdChecks } from '../../services/domain.jsx';
+import { pwdChecks } from '../../services/domain.js';
 import { Field, PwdChecks, inv } from '../../components/ui.jsx';
 
 export default function Recover() {

@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { CARRERAS, CICLOS } from '../../data/seed.jsx';
-import { pwdChecks } from '../../services/domain.jsx';
+import { CARRERAS, CICLOS } from '../../data/seed.js';
+import { pwdChecks } from '../../services/domain.js';
 import { Field, Modal, PageHeader, inv } from '../../components/ui.jsx';
 
 export default function RegisterStudent() {

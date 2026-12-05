@@ -1,9 +1,9 @@
 // Páginas informativas del visitante: El proceso, Cronograma y Preguntas frecuentes.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ETAPAS } from '../../data/seed.jsx';
-import { etapaActual } from '../../services/domain.jsx';
-import { fmt } from '../../services/dates.jsx';
+import { ETAPAS } from '../../data/seed.js';
+import { etapaActual } from '../../services/domain.js';
+import { fmt } from '../../services/dates.js';
 import { PageHeader, Tag } from '../../components/ui.jsx';
 
 const PASOS = [

@@ -1,8 +1,8 @@
 // HU-4 · Registro de avances y ampliación de plazo.
 import { useState, useRef } from 'react';
 import { useApp } from '../context/AppContext.jsx';
-import * as D from '../services/domain.jsx';
-import { fmt } from '../services/dates.jsx';
+import * as D from '../services/domain.js';
+import { fmt } from '../services/dates.js';
 import { Field, Modal, inv } from './ui.jsx';
 
 export function AvanceModal({ e, onClose }) {

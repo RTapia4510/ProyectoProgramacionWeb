@@ -2,8 +2,8 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import * as D from '../../services/domain.jsx';
-import { fmt } from '../../services/dates.jsx';
+import * as D from '../../services/domain.js';
+import { fmt } from '../../services/dates.js';
 import { EmptyState, PageHeader, Tag } from '../../components/ui.jsx';
 import { Comentario } from '../../components/WorkViews.jsx';
 

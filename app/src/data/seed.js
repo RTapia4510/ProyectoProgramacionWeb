@@ -1,5 +1,5 @@
 // Catálogos y datos semilla (contrato de datos: usuario, trabajo, solicitud, entregable, avance, sustentación).
-import { addDays, cap } from '../services/dates.jsx';
+import { addDays, cap } from '../services/dates.js';
 
 export const LINEAS = ['Ciencia de datos aplicada', 'Gestión de operaciones', 'Automatización y control', 'Innovación educativa', 'Sostenibilidad urbana', 'Ingeniería de software'];
 export const DEPARTAMENTOS = ['Ingeniería de Sistemas', 'Ingeniería Industrial', 'Ingeniería Civil', 'Estudios Generales'];

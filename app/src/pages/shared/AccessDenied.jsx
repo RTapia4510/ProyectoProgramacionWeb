@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { homeDe, ROL_CORTO } from '../../services/domain.jsx';
+import { homeDe, ROL_CORTO } from '../../services/domain.js';
 
 const SECCIONES = {
   '/admin/tablero': 'Tablero de métricas', '/admin/trabajos': 'Trabajos del periodo', '/admin/carga': 'Carga por asesor', '/admin/sustentaciones': 'Sustentaciones', '/admin/usuarios': 'Gestión de usuarios',

@@ -1,4 +1,3 @@
-import { HOY } from './dates.js';
 import * as D from './domain.js';
 import * as trabajosApi from './trabajos.api.js';
 
@@ -12,7 +11,7 @@ export const normalizarTrabajoApi = (t) => ({
   cerradoEn: t.cerradoEn ?? null,
 });
 
-export function createTrabajosActions({ db, setDb, patch, ok, fail }) {
+export function createTrabajosActions({ db, setDb, reloadDb, ok, fail }) {
   const createWork = async (f, estId) => {
     const vig = D.trabajosDe(db, estId).find(D.esVigente);
     if (vig) return fail('Ya tienes un trabajo vigente.', { vigente: vig });
@@ -20,50 +19,35 @@ export function createTrabajosActions({ db, setDb, patch, ok, fail }) {
 
     const res = await trabajosApi.crearTrabajo({
       ...f,
-      carrera: est.carrera,
+      carrera: est?.carrera,
       responsableId: estId,
       integrantesIds: [estId],
     });
 
-    if (res.ok) {
-      const trabajo = normalizarTrabajoApi(res.data);
-      setDb((d) => {
-        const b = { ...d.borradores };
-        delete b[estId];
-        return { ...d, trabajos: [...d.trabajos, trabajo], borradores: b };
-      });
-      return ok({ trabajo });
-    }
-
-    if (res.error !== 'No se pudo conectar con el servidor') {
+    if (!res.ok) {
       return fail(res.error);
     }
 
-    const n = String(Math.max(0, ...db.trabajos.map((t) => parseInt(t.codigo.split('-').pop(), 10) || 0)) + 1).padStart(3, '0');
-    const trabajo = {
-      id: `t${n}`, codigo: `TFC-2026-2-${n}`, carrera: est.carrera, estado: 'propuesta',
-      responsableId: estId, integrantes: [estId], asesorId: null, registrado: HOY, motivoEstado: '', cerradoEn: null, ...f,
-    };
-    setDb((d) => {
-      const b = { ...d.borradores };
-      delete b[estId];
-      return { ...d, trabajos: [...d.trabajos, trabajo], borradores: b };
-    });
-    return ok({ trabajo });
+    await reloadDb();
+    return ok({ trabajo: normalizarTrabajoApi(res.data) });
   };
 
   const saveDraft = async (estId, f) => {
     setDb((d) => ({ ...d, borradores: { ...d.borradores, [estId]: f } }));
-    await trabajosApi.guardarBorrador(estId, f);
+    const res = await trabajosApi.guardarBorrador(estId, f);
+    if (!res.ok) {
+      return fail(res.error);
+    }
+    return ok();
   };
 
   const updateWork = async (id, p) => {
     const actual = D.byId(db.trabajos, id);
     const res = await trabajosApi.actualizarTrabajo(id, { ...actual, ...p });
-    if (!res.ok && res.error !== 'No se pudo conectar con el servidor') {
+    if (!res.ok) {
       return fail(res.error);
     }
-    patch('trabajos', id, res.ok ? normalizarTrabajoApi(res.data) : p);
+    await reloadDb();
     return ok();
   };
 
@@ -76,17 +60,11 @@ export function createTrabajosActions({ db, setDb, patch, ok, fail }) {
     }
 
     const res = await trabajosApi.cambiarEstadoTrabajo(id, nuevo, motivo);
-    if (!res.ok && res.error !== 'No se pudo conectar con el servidor') {
+    if (!res.ok) {
       return fail(res.error);
     }
 
-    setDb((d) => ({
-      ...d,
-      trabajos: d.trabajos.map((t) => (t.id === id ? { ...t, estado: nuevo, motivoEstado: motivo, cerradoEn: HOY } : t)),
-      solicitudes: nuevo === 'desistido'
-        ? d.solicitudes.map((s) => (s.trabajoId === id && s.estado === 'pendiente' ? { ...s, estado: 'retirada', fechaResolucion: HOY } : s))
-        : d.solicitudes,
-    }));
+    await reloadDb();
     return ok();
   };
 
@@ -97,29 +75,29 @@ export function createTrabajosActions({ db, setDb, patch, ok, fail }) {
     if (otro) return fail('conflicto', { conflicto: otro });
 
     const res = await trabajosApi.agregarIntegrante(tid, sid);
-    if (!res.ok && res.error !== 'No se pudo conectar con el servidor') {
+    if (!res.ok) {
       return fail(res.error);
     }
 
-    patch('trabajos', tid, { integrantes: [...t.integrantes, sid] });
+    await reloadDb();
     return ok();
   };
 
   const removeMember = async (tid, sid) => {
     const res = await trabajosApi.retirarIntegrante(tid, sid);
-    if (!res.ok && res.error !== 'No se pudo conectar con el servidor') {
+    if (!res.ok) {
       return fail(res.error);
     }
-    patch('trabajos', tid, (t) => ({ integrantes: t.integrantes.filter((x) => x !== sid) }));
+    await reloadDb();
     return ok();
   };
 
   const setResponsable = async (tid, sid) => {
     const res = await trabajosApi.cambiarResponsable(tid, sid);
-    if (!res.ok && res.error !== 'No se pudo conectar con el servidor') {
+    if (!res.ok) {
       return fail(res.error);
     }
-    patch('trabajos', tid, { responsableId: sid });
+    await reloadDb();
     return ok();
   };
 

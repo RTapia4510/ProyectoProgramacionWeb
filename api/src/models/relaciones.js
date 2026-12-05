@@ -55,7 +55,7 @@ Asesor.belongsTo(Usuario, {
 
 // Trabajo - Usuario
 Trabajo.belongsToMany(Usuario, { through: TrabajoIntegrante, as: 'integrantes', foreignKey: 'trabajoId', otherKey: 'usuarioId' });
-Usuario.belongsToMany(Usuario, { through: TrabajoIntegrante, as: 'trabajos', foreignKey: 'usuarioId', otherKey: 'trabajoId' });
+Usuario.belongsToMany(Trabajo, { through: TrabajoIntegrante, as: 'trabajos', foreignKey: 'usuarioId', otherKey: 'trabajoId' });
 Trabajo.belongsTo(Usuario, { as: 'responsable', foreignKey: { name: 'responsableId', allowNull: false } });
 Trabajo.belongsTo(Usuario, { as: 'asesor', foreignKey: { name: 'asesorId', allowNull: true }, onDelete: 'SET NULL' });
 Usuario.hasMany(Trabajo, { as: 'trabajosAsesorados', foreignKey: 'asesorId' });

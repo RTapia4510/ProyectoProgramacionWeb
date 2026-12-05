@@ -98,19 +98,19 @@ export const listarTrabajosEstudiante = async (req, res) => {
             {
               model: Usuario,
               as: 'integrantes',
-              attributes: ['id', 'nombres', 'apellidos', 'correo'],
+              attributes: ['id', 'nombres', 'apellidos', 'email'],
               include: [{ model: Estudiante, as: 'estudiante' }],
               through: { attributes: [] }
             },
             {
               model: Usuario,
               as: 'responsable',
-              attributes: ['id', 'nombres', 'apellidos', 'correo']
+              attributes: ['id', 'nombres', 'apellidos', 'email']
             },
             {
               model: Usuario,
               as: 'asesor',
-              attributes: ['id', 'nombres', 'apellidos', 'correo'],
+              attributes: ['id', 'nombres', 'apellidos', 'email'],
               include: [{ model: Asesor, as: 'asesor' }]
             }
           ],
@@ -133,19 +133,19 @@ export const obtenerTrabajo = async (req, res) => {
         {
           model: Usuario,
           as: 'integrantes',
-          attributes: ['id', 'nombres', 'apellidos', 'correo'],
+          attributes: ['id', 'nombres', 'apellidos', 'email'],
           include: [{ model: Estudiante, as: 'estudiante' }],
           through: { attributes: [] }
         },
         {
           model: Usuario,
           as: 'responsable',
-          attributes: ['id', 'nombres', 'apellidos', 'correo']
+          attributes: ['id', 'nombres', 'apellidos', 'email']
         },
         {
           model: Usuario,
           as: 'asesor',
-          attributes: ['id', 'nombres', 'apellidos', 'correo'],
+          attributes: ['id', 'nombres', 'apellidos', 'email'],
           include: [{ model: Asesor, as: 'asesor' }]
         }
       ]

@@ -1,9 +1,11 @@
+import 'dotenv/config';
 import Sequelize from 'sequelize';
 import pg from 'pg';
 
-const url =
-  process.env.DATABASE_URL ||
-  'postgresql://neondb_owner:npg_FXs7SbDEZmR3@ep-restless-wind-b6w4n8ym.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require';
+const url = process.env.DATABASE_URL;
+if (!url) {
+  throw new Error('Falta la variable de entorno DATABASE_URL');
+}
 
 const sequelize = new Sequelize(url, {
   dialect: 'postgres',

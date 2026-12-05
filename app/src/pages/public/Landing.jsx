@@ -1,5 +1,6 @@
 // HU-1 · Landing pública: proceso en 5 etapas, asesores con cupo y cronograma.
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
 import { ETAPAS } from '../../data/seed.js';
 import * as D from '../../services/domain.js';
@@ -7,7 +8,15 @@ import { fmt, HOY } from '../../services/dates.js';
 import { Avatar, LineTags } from '../../components/ui.jsx';
 
 export default function Landing() {
-  const { db, user } = useApp();
+  const { db, user, cargando } = useApp();
+  const nav = useNavigate();
+
+  useEffect(() => {
+    if (!cargando && user) {
+      nav(D.homeDe(user.rol), { replace: true });
+    }
+  }, [cargando, user, nav]);
+
   const etapa = D.etapaActual();
   const asesores = db.usuarios.filter((u) => u.rol === 'asesor' && u.estado === 'activo').map((a) => ({ a, c: D.cupoAsesor(db, a) }));
   const conCupo = asesores.filter((x) => x.c.disponible > 0).sort((x, y) => y.c.disponible - x.c.disponible);

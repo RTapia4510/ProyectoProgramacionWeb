@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import trabajosRoutes from './src/routes/trabajos.routes.js';
+import entregablesRoutes from './src/routes/entregables.routes.js';
+import sistemaRoutes from './src/routes/sistema.routes.js';
 
 const app = express();
 
@@ -12,5 +14,7 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api', trabajosRoutes);
+app.use('/api', entregablesRoutes);
+app.use('/api', sistemaRoutes);
 
 export default app;
